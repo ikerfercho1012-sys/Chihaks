@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bgGrad" cx="50%" cy="42%" r="60%">
+      <stop offset="0%" stop-color="#261115"/>
+      <stop offset="55%" stop-color="#0e0c14"/>
+      <stop offset="100%" stop-color="#06070b"/>
+    </radialGradient>
+    <linearGradient id="neonFire" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff2a2a"/>
+      <stop offset="50%" stop-color="#ff6b00"/>
+      <stop offset="100%" stop-color="#ffd000"/>
+    </linearGradient>
+    <linearGradient id="furDark" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#2b3040"/>
+      <stop offset="100%" stop-color="#11141d"/>
+    </linearGradient>
+    <linearGradient id="furLight" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#cbd5e1"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="6" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Fondo escudo / insignia -->
+  <rect width="512" height="512" rx="112" fill="url(#bgGrad)"/>
+  <path d="M256 26 L456 108 L434 358 L256 486 L78 358 L56 108 Z" fill="#090b10" stroke="url(#neonFire)" stroke-width="12" stroke-linejoin="round"/>
+  <path d="M256 44 L438 118 L418 348 L256 466 L94 348 L74 118 Z" fill="none" stroke="#ff3b30" stroke-opacity="0.3" stroke-width="3"/>
+
+  <!-- Oreja izquierda (rota / agresiva) -->
+  <path d="M188 212 L134 62 L176 54 L224 188 Z" fill="url(#furDark)" stroke="#050609" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M184 192 L152 82 L172 78 L206 182 Z" fill="url(#neonFire)"/>
+  <!-- Muesca / corte en oreja izquierda -->
+  <polygon points="145,104 166,112 152,126" fill="#090b10"/>
+
+  <!-- Oreja derecha (doblada estilo insano) -->
+  <path d="M324 212 L378 62 L336 54 L288 188 Z" fill="url(#furDark)" stroke="#050609" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M328 192 L360 82 L340 78 L306 182 Z" fill="url(#neonFire)"/>
+  <polygon points="366,120 344,128 358,142" fill="#090b10"/>
+
+  <!-- Cabeza del conejo -->
+  <path d="M156 232 C152 172 198 148 256 148 C314 148 360 172 356 232 C368 262 362 308 332 332 L292 364 L220 364 L180 332 C150 308 144 262 156 232 Z" fill="url(#furLight)" stroke="#07080c" stroke-width="8" stroke-linejoin="round"/>
+
+  <!-- Sombras laterales agresivas -->
+  <path d="M156 232 C148 264 156 306 184 330 L214 354 L196 286 L172 246 Z" fill="#94a3b8"/>
+  <path d="M356 232 C364 264 356 306 328 330 L298 354 L316 286 L340 246 Z" fill="#94a3b8"/>
+
+  <!-- Cejas furiosas / insanas -->
+  <polygon points="170,214 244,244 238,260 166,232" fill="#090b10"/>
+  <polygon points="342,214 268,244 274,260 346,232" fill="#090b10"/>
+
+  <!-- Ojos brillantes rojos/neón -->
+  <polygon points="182,238 236,258 224,276 178,258" fill="#ff1e1e" filter="url(#glow)"/>
+  <polygon points="330,238 276,258 288,276 334,258" fill="#ff1e1e" filter="url(#glow)"/>
+  <circle cx="212" cy="258" r="5" fill="#fff"/>
+  <circle cx="300" cy="258" r="5" fill="#fff"/>
+
+  <!-- Cicatriz en el ojo izquierdo -->
+  <line x1="194" y1="210" x2="216" y2="294" stroke="#ff3b30" stroke-width="5" stroke-linecap="round"/>
+
+  <!-- Hocico y boca con colmillos -->
+  <polygon points="242,286 270,286 256,302" fill="#ff3b30"/>
+  <path d="M204 316 Q256 296 308 316 L296 346 Q256 334 216 346 Z" fill="#090b10" stroke="#090b10" stroke-width="4" stroke-linejoin="round"/>
+  <!-- Dientes / colmillos -->
+  <polygon points="238,310 253,308 253,332 240,332" fill="#ffffff"/>
+  <polygon points="259,308 274,310 272,332 259,332" fill="#ffffff"/>
+  <polygon points="216,315 228,312 224,330" fill="#f8fafc"/>
+  <polygon points="296,315 284,312 288,330" fill="#f8fafc"/>
+
+  <!-- Cinta / banner inferior con texto CHIHAKS -->
+  <rect x="92" y="384" width="328" height="62" rx="14" fill="#090b10" stroke="url(#neonFire)" stroke-width="5"/>
+  <text x="256" y="427" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-weight="900" font-size="42" letter-spacing="5" fill="#ffffff">CHIHAKS</text>
+</svg>

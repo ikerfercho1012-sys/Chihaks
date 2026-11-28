@@ -1,0 +1,19 @@
+{
+  "name": "Chihaks",
+  "short_name": "Chihaks",
+  "description": "Chihaks — Generador y auto-calibrador de sensibilidad para Free Fire con modos PvP, Rusher, Soporte, Francotirador y Área VIP.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#080a0f",
+  "theme_color": "#080a0f",
+  "icons": [
+    {
+      "src": "./logo-chihaks.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

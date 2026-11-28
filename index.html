@@ -1,0 +1,5257 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chihaks — Generador & Auto-Calibrador FF</title>
+  <style>
+    :root {
+      --bg: #080a0f;
+      --surface: #0f131d;
+      --surface-2: #161c2a;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 165, 0, 0.35);
+      --text: #f3f5f9;
+      --muted: #98a2b3;
+      --accent: #ff5500;
+      --accent-2: #ff9900;
+      --accent-glow: rgba(255, 85, 0, 0.25);
+      --ok: #12b76a;
+      --warn: #f79009;
+      --bad: #f04438;
+      --vip: #eab308;
+      --vip-glow: rgba(234, 179, 8, 0.25);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      --role-color: #ef4444;
+      --role-glow: rgba(239, 68, 68, 0.24);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font);
+      background:
+        radial-gradient(circle at 12% 8%, var(--role-glow), transparent 36%),
+        radial-gradient(circle at 88% 18%, rgba(255, 255, 255, 0.04), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      padding: 20px 14px 48px;
+      transition: background 0.25s ease;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: linear-gradient(135deg, var(--role-glow), rgba(12, 14, 20, 0.94));
+      border: 1px solid var(--role-color);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      margin-bottom: 18px;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.5);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-badge {
+      width: 50px;
+      height: 50px;
+      border-radius: 13px;
+      background: #090b10;
+      border: 2px solid var(--role-color);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 1.2rem;
+      color: var(--role-color);
+      box-shadow: 0 0 20px var(--role-glow);
+      flex-shrink: 0;
+    }
+
+    .header h1 {
+      font-size: clamp(1.15rem, 2.7vw, 1.6rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .header p {
+      color: var(--muted);
+      font-size: 0.86rem;
+      margin-top: 2px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #0b0e14;
+      border: 1px solid var(--border);
+      padding: 8px 13px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--role-color);
+      box-shadow: 0 0 10px var(--role-color);
+    }
+
+    /* Barra superior en UNA SOLA FILA (4 pestañas como en el diseño original) */
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .step-btn {
+      background: #0c0f16;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 10px 10px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .step-btn span.num {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 700;
+      opacity: 0.85;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .step-btn strong {
+      font-size: 0.84rem;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    @media (max-width: 540px) {
+      .stepper {
+        gap: 6px;
+      }
+      .step-btn {
+        padding: 8px 7px;
+      }
+      .step-btn span.num {
+        font-size: 0.62rem;
+      }
+      .step-btn strong {
+        font-size: 0.74rem;
+      }
+    }
+
+    .step-btn.active {
+      border-color: var(--role-color);
+      background: #090b10;
+      box-shadow: 0 0 0 1px var(--role-glow);
+    }
+
+    .step-btn.active span.num {
+      color: var(--role-color);
+    }
+
+    .step-btn.vip-tab.active {
+      border-color: var(--vip);
+      box-shadow: 0 0 0 1px var(--vip-glow);
+    }
+
+    .step-btn.vip-tab.active span.num {
+      color: var(--vip);
+    }
+
+    .panel {
+      display: none;
+      background: #0c0f16;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 18px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    .panel.active {
+      display: block;
+      animation: fadeIn 0.22s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-title {
+      font-size: 1.06rem;
+      font-weight: 750;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-sub {
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin-bottom: 18px;
+    }
+
+    /* Tarjetas de rol: base NEGRA cuando no están seleccionadas */
+    .role-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .role-card {
+      background: #07080c;
+      border: 1.5px solid rgba(255, 255, 255, 0.1);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      position: relative;
+      text-align: left;
+      width: 100%;
+    }
+
+    .role-card:hover {
+      border-color: rgba(255, 255, 255, 0.28);
+      transform: translateY(-1px);
+    }
+
+    .role-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      color: #cbd5e1;
+      margin-bottom: 8px;
+    }
+
+    .role-card h3 {
+      font-size: 1.02rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .role-card p {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    .role-card[data-role="pvp"].selected {
+      border-color: #ef4444;
+      background: linear-gradient(160deg, rgba(220, 38, 38, 0.22), #07080c 85%);
+      box-shadow: 0 6px 24px rgba(239, 68, 68, 0.25);
+    }
+    .role-card[data-role="pvp"].selected .role-tag {
+      background: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+    }
+
+    .role-card[data-role="rusher"].selected {
+      border-color: #fb923c;
+      background: linear-gradient(160deg, rgba(249, 115, 22, 0.22), #07080c 85%);
+      box-shadow: 0 6px 24px rgba(251, 146, 60, 0.25);
+    }
+    .role-card[data-role="rusher"].selected .role-tag {
+      background: rgba(251, 146, 60, 0.2);
+      color: #fdba74;
+    }
+
+    .role-card[data-role="soporte"].selected {
+      border-color: #38bdf8;
+      background: linear-gradient(160deg, rgba(14, 165, 233, 0.22), #07080c 85%);
+      box-shadow: 0 6px 24px rgba(56, 189, 248, 0.25);
+    }
+    .role-card[data-role="soporte"].selected .role-tag {
+      background: rgba(56, 189, 248, 0.2);
+      color: #7dd3fc;
+    }
+
+    .role-card[data-role="francotirador"].selected {
+      border-color: #a855f7;
+      background: linear-gradient(160deg, rgba(147, 51, 234, 0.22), #07080c 85%);
+      box-shadow: 0 6px 24px rgba(168, 85, 247, 0.25);
+    }
+    .role-card[data-role="francotirador"].selected .role-tag {
+      background: rgba(168, 85, 247, 0.2);
+      color: #d8b4fe;
+    }
+
+    .role-card[data-role="hibrido"].selected {
+      border-color: #10b981;
+      background: linear-gradient(160deg, rgba(16, 185, 129, 0.22), #07080c 85%);
+      box-shadow: 0 6px 24px rgba(16, 185, 129, 0.25);
+    }
+    .role-card[data-role="hibrido"].selected .role-tag {
+      background: rgba(16, 185, 129, 0.2);
+      color: #6ee7b7;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 0.84rem;
+      font-weight: 650;
+      color: #d0d5dd;
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      background: #07080c;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 11px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.92rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .field textarea {
+      min-height: 82px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      border-color: var(--role-color);
+    }
+
+    .hint {
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .action-btn {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 0.92rem;
+      padding: 12px 18px;
+      transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .action-btn:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: var(--role-color);
+      color: #fff;
+      box-shadow: 0 6px 20px var(--role-glow);
+    }
+
+    .btn-vip {
+      background: linear-gradient(135deg, #eab308, #ca8a04);
+      color: #090b10;
+      box-shadow: 0 6px 20px var(--vip-glow);
+    }
+
+    .btn-ff {
+      background: #090b10;
+      color: #fff;
+      border: 1.5px solid var(--role-color);
+      box-shadow: 0 6px 18px var(--role-glow);
+    }
+
+    .btn-secondary {
+      background: #07080c;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-ghost {
+      background: #07080c;
+      color: var(--muted);
+      border: 1px dashed var(--border);
+    }
+
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      background: #07080c;
+      border: 1px solid var(--role-color);
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 16px;
+      font-size: 0.84rem;
+    }
+
+    .meta-bar span strong {
+      color: var(--role-color);
+      font-family: var(--mono);
+    }
+
+    .sens-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .sens-item {
+      background: #07080c;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      display: grid;
+      grid-template-columns: 165px 1fr 78px;
+      align-items: center;
+      gap: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .sens-item {
+        grid-template-columns: 1fr auto;
+      }
+      .bar-wrap {
+        grid-column: 1 / -1;
+      }
+    }
+
+    .sens-name {
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .sens-sub {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .bar-wrap {
+      height: 10px;
+      background: rgba(255, 255, 255, 0.07);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--role-color);
+      transition: width 0.25s ease;
+    }
+
+    .sens-val-box {
+      text-align: right;
+      font-family: var(--mono);
+    }
+
+    .sens-val {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .sens-delta {
+      font-size: 0.74rem;
+      font-weight: 700;
+      display: block;
+    }
+
+    .delta-pos { color: var(--ok); }
+    .delta-neg { color: var(--warn); }
+    .delta-zero { color: var(--muted); }
+
+    .feedback-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .fb-card {
+      background: #07080c;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      text-align: left;
+      width: 100%;
+    }
+
+    .fb-card:hover {
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .fb-card.selected-over {
+      border-color: var(--bad);
+      background: rgba(240, 68, 56, 0.12);
+    }
+
+    .fb-card.selected-stuck {
+      border-color: var(--warn);
+      background: rgba(247, 144, 9, 0.12);
+    }
+
+    .fb-card.selected-smooth {
+      border-color: var(--ok);
+      background: rgba(18, 183, 106, 0.12);
+    }
+
+    .fb-card h3 {
+      font-size: 0.96rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+      color: var(--text);
+    }
+
+    .fb-card p {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .chip-btn {
+      background: #07080c;
+      border: 1px solid var(--border);
+      color: #d0d5dd;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip-btn:hover {
+      border-color: var(--role-color);
+      color: #fff;
+    }
+
+    /* Área VIP — fondo pro / llamativo */
+    #panel-4.panel {
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 90% 60% at 10% -10%, rgba(250, 204, 21, 0.22), transparent 55%),
+        radial-gradient(ellipse 70% 50% at 100% 0%, rgba(245, 158, 11, 0.16), transparent 50%),
+        radial-gradient(ellipse 60% 40% at 50% 100%, rgba(234, 179, 8, 0.1), transparent 55%),
+        linear-gradient(165deg, #12100a 0%, #0a0906 40%, #07060a 100%);
+      border: 1px solid rgba(250, 204, 21, 0.35);
+      box-shadow:
+        0 0 0 1px rgba(0, 0, 0, 0.5),
+        0 20px 50px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(253, 224, 71, 0.12);
+    }
+
+    #panel-4.panel::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.35;
+      background-image:
+        linear-gradient(rgba(253, 224, 71, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(253, 224, 71, 0.04) 1px, transparent 1px);
+      background-size: 28px 28px;
+      mask-image: radial-gradient(ellipse 80% 70% at 50% 30%, #000 20%, transparent 75%);
+    }
+
+    #panel-4.panel::after {
+      content: "";
+      position: absolute;
+      width: 280px;
+      height: 280px;
+      right: -80px;
+      top: -60px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(250, 204, 21, 0.2), transparent 70%);
+      pointer-events: none;
+      filter: blur(8px);
+    }
+
+    #panel-4 .vip-shell {
+      position: relative;
+      z-index: 1;
+    }
+
+    .vip-lock-box {
+      position: relative;
+      background:
+        radial-gradient(ellipse 80% 50% at 50% 0%, rgba(250, 204, 21, 0.2), transparent 60%),
+        linear-gradient(160deg, rgba(40, 30, 8, 0.95), #0a0906 75%);
+      border: 1.5px solid rgba(250, 204, 21, 0.55);
+      border-radius: 18px;
+      padding: 28px 24px;
+      max-width: 460px;
+      margin: 16px auto;
+      text-align: center;
+      box-shadow:
+        0 0 40px rgba(234, 179, 8, 0.18),
+        0 16px 40px rgba(0, 0, 0, 0.5),
+        inset 0 1px 0 rgba(253, 224, 71, 0.2);
+    }
+
+    .vip-lock-box::before {
+      content: "✦ VIP ACCESS ✦";
+      display: block;
+      font-size: 0.68rem;
+      letter-spacing: 0.28em;
+      font-weight: 800;
+      color: #fde047;
+      margin-bottom: 10px;
+      opacity: 0.85;
+    }
+
+    .vip-lock-box h3 {
+      font-size: 1.25rem;
+      color: #fef08a;
+      margin-bottom: 8px;
+      text-shadow: 0 0 24px rgba(250, 204, 21, 0.35);
+    }
+
+    .vip-hero {
+      position: relative;
+      margin-bottom: 16px;
+      padding: 18px 16px;
+      border-radius: 16px;
+      background:
+        linear-gradient(120deg, rgba(250, 204, 21, 0.15), rgba(15, 12, 6, 0.9) 55%, rgba(120, 53, 15, 0.2)),
+        #0c0a06;
+      border: 1px solid rgba(250, 204, 21, 0.4);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(253, 224, 71, 0.15);
+      overflow: hidden;
+    }
+
+    .vip-hero::after {
+      content: "";
+      position: absolute;
+      width: 160px;
+      height: 160px;
+      right: -30px;
+      top: -40px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(253, 224, 71, 0.25), transparent 65%);
+      pointer-events: none;
+    }
+
+    .vip-subnav {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+      margin: 14px 0 18px;
+      background: linear-gradient(180deg, rgba(20, 16, 8, 0.95), rgba(8, 7, 5, 0.98));
+      padding: 7px;
+      border-radius: 14px;
+      border: 1px solid rgba(250, 204, 21, 0.35);
+      box-shadow: inset 0 1px 0 rgba(253, 224, 71, 0.1), 0 8px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    @media (max-width: 900px) {
+      .vip-subnav {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (max-width: 420px) {
+      .vip-subnav {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .vip-subbtn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: #a8a29e;
+      padding: 11px 6px;
+      border-radius: 10px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .vip-subbtn:hover {
+      color: #fef08a;
+      background: rgba(250, 204, 21, 0.08);
+    }
+
+    .vip-subbtn.active {
+      background: linear-gradient(180deg, rgba(250, 204, 21, 0.28), rgba(180, 120, 10, 0.18));
+      border-color: rgba(250, 204, 21, 0.55);
+      color: #fef08a;
+      box-shadow: 0 0 16px rgba(234, 179, 8, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .detect-card {
+      background: linear-gradient(155deg, rgba(234, 179, 8, 0.12), #07080c 80%);
+      border: 1px solid rgba(234, 179, 8, 0.35);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .detect-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .detect-pill {
+      background: #07080c;
+      border: 1px solid rgba(234, 179, 8, 0.25);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.8rem;
+    }
+
+    .detect-pill span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.68rem;
+    }
+
+    .detect-pill strong {
+      color: #fde047;
+      font-family: var(--mono);
+      font-size: 0.88rem;
+    }
+
+    .vip-section {
+      display: none;
+    }
+
+    .vip-section.active {
+      display: block;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .hud-result-box, .combo-result-box {
+      background: linear-gradient(155deg, rgba(234, 179, 8, 0.1), #07080c 78%);
+      border: 1px solid rgba(234, 179, 8, 0.35);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-top: 14px;
+    }
+
+    .hud-result-box h3, .combo-result-box h3 {
+      color: #fde047;
+      font-size: 1rem;
+      margin-bottom: 8px;
+    }
+
+    .hud-layout-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    .hud-layout-list li {
+      background: #07080c;
+      border: 1px solid rgba(234, 179, 8, 0.22);
+      border-left: 3px solid #eab308;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.86rem;
+      color: #e5e7eb;
+    }
+
+    .hud-layout-list li strong {
+      color: #fde047;
+    }
+
+    .combo-step {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      background: #07080c;
+      border: 1px solid rgba(234, 179, 8, 0.22);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+
+    .combo-step-num {
+      flex-shrink: 0;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: rgba(234, 179, 8, 0.2);
+      border: 1px solid rgba(234, 179, 8, 0.45);
+      color: #fde047;
+      font-weight: 800;
+      font-size: 0.8rem;
+      display: grid;
+      place-items: center;
+    }
+
+    .combo-step-body {
+      font-size: 0.86rem;
+      color: #e5e7eb;
+    }
+
+    .combo-step-body strong {
+      color: #fde047;
+    }
+
+
+    .hud-phone {
+      position: relative;
+      width: min(280px, 100%);
+      aspect-ratio: 9 / 16;
+      margin: 14px auto 6px;
+      background: linear-gradient(180deg, #0b1220 0%, #06080f 100%);
+      border: 2px solid rgba(234, 179, 8, 0.45);
+      border-radius: 22px;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.45), inset 0 0 40px rgba(234,179,8,0.05);
+      overflow: hidden;
+    }
+    .hud-phone-notch {
+      position: absolute; top: 8px; left: 50%; transform: translateX(-50%);
+      width: 36%; height: 8px; border-radius: 8px; background: #05070c;
+    }
+    .hud-btn {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.12);
+      border: 1.5px solid rgba(234,179,8,0.55);
+      color: #fde047;
+      font-size: 0.55rem;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      line-height: 1.1;
+      padding: 2px;
+      box-shadow: 0 0 10px rgba(234,179,8,0.15);
+    }
+    .hud-alt-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .hud-alt-item {
+      background: #07080c;
+      border: 1px solid rgba(234,179,8,0.25);
+      border-radius: 10px;
+      padding: 10px 12px;
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      color: inherit;
+      font-family: inherit;
+    }
+    .hud-alt-item.active {
+      border-color: #eab308;
+      background: rgba(234,179,8,0.12);
+    }
+    .hud-alt-item code {
+      display: block;
+      margin-top: 4px;
+      font-family: var(--mono);
+      color: #fde047;
+      font-size: 0.82rem;
+      word-break: break-all;
+    }
+
+
+    .perfect-combo {
+      background: linear-gradient(165deg, rgba(234,179,8,0.1), #07080c 70%);
+      border: 1px solid rgba(234,179,8,0.4);
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .perfect-title {
+      text-align: center;
+      font-size: 1.35rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      margin: 0 0 4px;
+    }
+    .perfect-title span { color: #ef4444; }
+    .perfect-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      margin: 10px 0 14px;
+    }
+    .perfect-tags span {
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(234,179,8,0.15);
+      border: 1px solid rgba(234,179,8,0.35);
+      color: #fef08a;
+      text-transform: uppercase;
+    }
+    .perfect-layout {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 520px) {
+      .perfect-layout { grid-template-columns: 1fr; }
+    }
+    .perfect-active {
+      background: #0a0d14;
+      border: 2px solid rgba(34,197,94,0.55);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+    }
+    .perfect-active .role-label {
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: #4ade80;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .perfect-active .char-big {
+      font-size: 2.2rem;
+      margin: 6px 0;
+    }
+    .perfect-active .char-name {
+      font-size: 1.1rem;
+      font-weight: 900;
+      color: #fde047;
+    }
+    .perfect-active .skill-name {
+      font-size: 0.82rem;
+      color: #86efac;
+      margin-top: 4px;
+      font-weight: 700;
+    }
+    .perfect-passives {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .perfect-passive {
+      background: #0a0d14;
+      border: 1px solid rgba(234,179,8,0.28);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .perfect-passive .emoji { font-size: 1.5rem; }
+    .perfect-passive .meta { flex: 1; }
+    .perfect-passive .slot {
+      font-size: 0.65rem;
+      font-weight: 800;
+      color: #93c5fd;
+      text-transform: uppercase;
+    }
+    .perfect-passive .name { font-weight: 800; color: #fde047; font-size: 0.92rem; }
+    .perfect-passive .skill { font-size: 0.75rem; color: #e5e7eb; }
+    .perfect-bottom {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .perfect-pet, .perfect-obj {
+      background: #0a0d14;
+      border: 1px solid rgba(234,179,8,0.25);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+    .perfect-pet .lbl, .perfect-obj .lbl {
+      font-size: 0.65rem;
+      font-weight: 800;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    .perfect-pet .val, .perfect-obj .val {
+      font-weight: 800;
+      color: #fde047;
+      margin-top: 4px;
+    }
+    .perfect-skill-box {
+      margin-top: 12px;
+      background: rgba(22,101,52,0.25);
+      border: 1px solid rgba(34,197,94,0.35);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .perfect-skill-box h4 {
+      margin: 0 0 6px;
+      color: #86efac;
+      font-size: 0.85rem;
+    }
+
+    .char-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .char-card {
+      background: #07080c;
+      border: 1px solid rgba(234, 179, 8, 0.28);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .char-card:hover {
+      border-color: rgba(234, 179, 8, 0.55);
+      transform: translateY(-1px);
+    }
+
+    .char-card.selected {
+      border-color: #eab308;
+      box-shadow: 0 0 0 1px rgba(234, 179, 8, 0.35);
+      background: linear-gradient(160deg, rgba(234, 179, 8, 0.14), #07080c 85%);
+    }
+
+    .char-emoji {
+      font-size: 2rem;
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+
+    .char-name {
+      font-weight: 800;
+      font-size: 0.92rem;
+      color: #fde047;
+    }
+
+    .char-skill {
+      font-size: 0.78rem;
+      color: #e5e7eb;
+      margin-top: 4px;
+      font-weight: 650;
+    }
+
+    .char-desc {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 4px;
+      line-height: 1.35;
+    }
+
+    .char-tag {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(234, 179, 8, 0.12);
+      color: #fef08a;
+      border: 1px solid rgba(234, 179, 8, 0.28);
+    }
+
+    .vip-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1 1 260px;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      font-size: 0.95rem;
+      pointer-events: none;
+      color: #fde047;
+    }
+
+    .search-input {
+      width: 100%;
+      background: #07080c;
+      border: 1.5px solid rgba(234, 179, 8, 0.45);
+      color: var(--text);
+      padding: 10px 36px 10px 36px;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .search-input:focus {
+      border-color: #fde047;
+      box-shadow: 0 0 0 2px rgba(234, 179, 8, 0.2);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 0.95rem;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 6px;
+    }
+
+    .search-clear:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .vip-count-pill {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #fde047;
+      background: rgba(234, 179, 8, 0.12);
+      border: 1px solid rgba(234, 179, 8, 0.35);
+      padding: 7px 12px;
+      border-radius: 999px;
+    }
+
+    .pro-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+
+    .pro-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 0.95rem;
+      letter-spacing: 0.02em;
+      flex-shrink: 0;
+      border: 1px solid rgba(255,255,255,0.18);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+    }
+    .pro-top {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+    .pro-top-text { flex: 1; min-width: 0; }
+    .famous-hud-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .famous-hud-card {
+      background: #07080c;
+      border: 1px solid rgba(234,179,8,0.3);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .famous-hud-card h4 {
+      margin: 0 0 4px;
+      color: #fde047;
+      font-size: 0.95rem;
+    }
+    .famous-hud-meta {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .finger-pill {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(234,179,8,0.15);
+      color: #fef08a;
+      border: 1px solid rgba(234,179,8,0.35);
+      margin-right: 4px;
+    }
+
+    .pro-card {
+      background: #07080c;
+      border: 1px solid rgba(234, 179, 8, 0.35);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .pro-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .pro-name {
+      font-size: 1.04rem;
+      font-weight: 800;
+      color: #fde047;
+    }
+
+    .pro-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(234, 179, 8, 0.16);
+      color: #fef08a;
+      border: 1px solid rgba(234, 179, 8, 0.3);
+    }
+
+    .pro-vals {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+    }
+
+    .pro-val-pill {
+      background: #0c0f16;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 8px;
+      text-align: center;
+    }
+
+    .pro-val-pill span {
+      display: block;
+      font-size: 0.68rem;
+      color: var(--muted);
+      font-family: var(--font);
+    }
+
+    .pro-val-pill strong {
+      color: #fff;
+      font-size: 0.94rem;
+    }
+
+    .tip-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 12px;
+    }
+
+    .tip-card {
+      background: #07080c;
+      border: 1px solid rgba(234, 179, 8, 0.25);
+      border-radius: var(--radius-sm);
+      padding: 15px;
+    }
+
+    .tip-card h3 {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: #fde047;
+      margin-bottom: 6px;
+    }
+
+    .tip-card p {
+      font-size: 0.83rem;
+      color: #d0d5dd;
+    }
+
+    .code-box {
+      background: #050609;
+      border: 1px solid rgba(234, 179, 8, 0.4);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      color: #fde047;
+      white-space: pre-wrap;
+      word-break: break-all;
+      margin-top: 10px;
+    }
+
+    .notice {
+      background: #07080c;
+      border: 1px solid var(--role-color);
+      color: #e5e7eb;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.84rem;
+      margin-top: 12px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: #07080c;
+      border: 1.5px solid var(--role-color);
+      color: var(--text);
+      padding: 11px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.86rem;
+      font-weight: 650;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: all 0.2s ease;
+      z-index: 50;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+
+    .vip-story-card {
+      background:
+        linear-gradient(155deg, rgba(250, 204, 21, 0.12), rgba(12, 10, 6, 0.92) 60%, #080706);
+      border: 1px solid rgba(250, 204, 21, 0.38);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow:
+        0 10px 28px rgba(0, 0, 0, 0.4),
+        inset 0 1px 0 rgba(253, 224, 71, 0.12);
+      backdrop-filter: blur(6px);
+    }
+
+    .vip-story-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .vip-story-header h3 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #fef08a;
+      text-shadow: 0 0 18px rgba(250, 204, 21, 0.25);
+    }
+
+    .vip-badge-soft {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(250, 204, 21, 0.22), rgba(180, 120, 10, 0.12));
+      color: #fef08a;
+      border: 1px solid rgba(250, 204, 21, 0.4);
+      box-shadow: 0 0 12px rgba(234, 179, 8, 0.15);
+    }
+
+    .story-entry-item {
+      background: #07080c;
+      border: 1px solid rgba(234, 179, 8, 0.22);
+      border-left: 3px solid #eab308;
+      border-radius: 10px;
+      padding: 11px 13px;
+      margin-top: 8px;
+    }
+
+    .story-entry-meta {
+      font-size: 0.72rem;
+      color: #fde047;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .story-entry-text {
+      font-size: 0.85rem;
+      color: #e5e7eb;
+      white-space: pre-wrap;
+    }
+
+    .brevent-custom-box {
+      background: linear-gradient(155deg, rgba(234, 179, 8, 0.09), #07080c 80%);
+      border: 1px solid rgba(234, 179, 8, 0.32);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+
+    .cmd-actions-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .cmd-tag-pill {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #fde047;
+      background: rgba(234, 179, 8, 0.12);
+      border: 1px solid rgba(234, 179, 8, 0.3);
+      padding: 6px 11px;
+      border-radius: 999px;
+    }
+
+    .history-item {
+      font-size: 0.8rem;
+      color: var(--muted);
+      padding: 8px 12px;
+      border-left: 3px solid var(--role-color);
+      background: #07080c;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      margin-bottom: 8px;
+    }
+  </style>
+  <meta name="theme-color" content="#080a0f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Chihaks" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./logo-chihaks.svg" />
+  <link rel="apple-touch-icon" href="./logo-chihaks.svg" />
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-badge" id="brandBadge" style="overflow:hidden; padding:0;">
+          <img src="./logo-chihaks.svg" alt="Logo Chihaks" style="width:100%; height:100%; object-fit:cover; display:block;" />
+        </div>
+        <div>
+          <h1>Chihaks <span style="font-size:0.76em; opacity:0.85; font-weight:700;">· Sensi Pro FF</span></h1>
+          <p id="roleThemeSubtitle">Modo activo: PvP (Rojo Calavera) · Configura tu DPI y teléfono</p>
+        </div>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <button type="button" id="pwaInstallBtn" class="action-btn btn-primary" style="display:none; padding:8px 13px; font-size:0.8rem; border-radius:999px;" onclick="installPwaApp()">
+          📲 Instalar Chihaks
+        </button>
+        <div class="status-pill" id="returnBadge">
+          <span class="dot"></span>
+          <span id="returnText">Listo para generar</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- 4 INTERFACES EN FILA EN LA PARTE DE ARRIBA -->
+    <nav class="stepper" aria-label="Pasos">
+      <button type="button" class="step-btn active" data-step="1" onclick="goStep(1)">
+        <span class="num">Paso 1</span>
+        <strong>Perfil, DPI y Móvil</strong>
+      </button>
+      <button type="button" class="step-btn" data-step="2" onclick="goStep(2)">
+        <span class="num">Paso 2</span>
+        <strong>Tabla &amp; Lanzar FF</strong>
+      </button>
+      <button type="button" class="step-btn" data-step="3" onclick="goStep(3)">
+        <span class="num">Paso 3</span>
+        <strong>Prueba &amp; Corrección</strong>
+      </button>
+      <button type="button" class="step-btn vip-tab" data-step="4" onclick="goStep(4)">
+        <span class="num">Exclusivo</span>
+        <strong>👑 Área VIP</strong>
+      </button>
+    </nav>
+
+    <!-- PASO 1: PERFIL -->
+    <section class="panel active" id="panel-1">
+      <h2 class="section-title">1. ¿Qué tipo de jugador eres o qué vas a jugar?</h2>
+      <p class="section-sub">Cada modo tiene su propio color e ícono al seleccionarlo; las demás tarjetas se mantienen en negro para evitar confusión.</p>
+
+      <div class="role-grid" id="roleGrid">
+        <button type="button" class="role-card selected" data-role="pvp" onclick="selectRole('pvp')">
+          <span class="role-tag">Rojo · 1v1 / Duelos</span>
+          <h3>💀 PvP</h3>
+          <p>Levantamiento veloz, reacción en duelos cercanos, pared gloo rápida y tiro preciso.</p>
+        </button>
+        <button type="button" class="role-card" data-role="rusher" onclick="selectRole('rusher')">
+          <span class="role-tag">Naranja · Fuego / Corta</span>
+          <h3>🔥 Rusher</h3>
+          <p>Giros rápidos en 360°, escopetas y SMG en espacios cerrados. Mira alta y reactiva.</p>
+        </button>
+        <button type="button" class="role-card" data-role="soporte" onclick="selectRole('soporte')">
+          <span class="role-tag">Azul · Media distancia</span>
+          <h3>🛡️ Soporte</h3>
+          <p>Ráfagas estables, cobertura de equipo y control limpio en media distancia.</p>
+        </button>
+        <button type="button" class="role-card" data-role="francotirador" onclick="selectRole('francotirador')">
+          <span class="role-tag">Morado · Precisión / Larga</span>
+          <h3>🎯 Francotirador</h3>
+          <p>Miras 2x/4x/AWM firmes, micro-ajustes finos y cámara controlada sin temblores.</p>
+        </button>
+        <button type="button" class="role-card" data-role="hibrido" onclick="selectRole('hibrido')">
+          <span class="role-tag">Esmeralda · Versátil</span>
+          <h3>⚡ Híbrido</h3>
+          <p>Equilibrio entre rush, media distancia y tiro preciso según la partida.</p>
+        </button>
+      </div>
+
+      <h2 class="section-title">2. Tu DPI y tu dispositivo</h2>
+      <p class="section-sub">Indica tu DPI actual (o 0 si no usas DPI) y el modelo de tu teléfono.</p>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="dpiInput">DPI que usas (0 = sin DPI)</label>
+          <input type="number" id="dpiInput" min="0" max="1400" step="10" value="0" oninput="syncLive()" />
+          <span class="hint">Ej. 0 (por defecto), 480, 600, 720, 880+</span>
+        </div>
+
+        <div class="field">
+          <label for="devicePreset">Modelo / Gama de dispositivo</label>
+          <select id="devicePreset" onchange="onDevicePresetChange()">
+            <option value="mid_rugged">Gama media / Resistente (ej. Cubot KingKong Power 5)</option>
+            <option value="mid_motorola">Gama media Android (ej. Motorola serie G / Edge)</option>
+            <option value="low_end">Gama baja / 2–4 GB RAM</option>
+            <option value="high_end">Gama alta / 90–120 Hz</option>
+            <option value="custom">Escribir modelo personalizado...</option>
+          </select>
+          <span class="hint">Ajusta la base táctil según respuesta de pantalla y refresco</span>
+        </div>
+
+        <div class="field" id="customDeviceWrap" style="display:none;">
+          <label for="customDeviceInput">Escribe tu dispositivo</label>
+          <input type="text" id="customDeviceInput" placeholder="Ej. Redmi Note 13, iPhone 13..." oninput="syncLive()" />
+          <span class="hint">Se guardará en tu perfil y en la copia de sensibilidades</span>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="action-btn btn-primary" onclick="generateAndOpenStep2()">
+          Generar sensibilidad
+        </button>
+      </div>
+    </section>
+
+    <!-- PASO 2: TABLA Y LANZAR FF -->
+    <section class="panel" id="panel-2">
+      <h2 class="section-title">Sensibilidad generada</h2>
+      <p class="section-sub">Aplica estos valores en Free Fire, entra a entrenamiento, PVP o partida y luego vuelve aquí para reportar cómo se sintió.</p>
+
+      <div class="meta-bar" id="metaBar"></div>
+
+      <div class="sens-list" id="sensList"></div>
+
+      <div class="btn-row">
+        <button type="button" class="action-btn btn-ff" onclick="launchFreeFire()">
+          Entrar a Free Fire
+        </button>
+        <button type="button" class="action-btn btn-secondary" onclick="copySensText()">
+          Copiar valores
+        </button>
+        <button type="button" class="action-btn btn-ghost" onclick="goStep(3)">
+          Ya probé → Calibrar ahora
+        </button>
+      </div>
+
+      <div class="notice" id="launchHint">
+        Al pulsar <strong>Entrar a Free Fire</strong> se intentará abrir la app mediante el esquema del dispositivo. Si tu navegador bloquea el enlace directo, abre Free Fire desde tu menú de apps y regresa a esta pestaña al terminar.
+      </div>
+    </section>
+
+    <!-- PASO 3: PRUEBA Y CORRECCIÓN -->
+    <section class="panel" id="panel-3">
+      <h2 class="section-title">¿Qué tal te fue al probarla en Free Fire?</h2>
+      <p class="section-sub">Elige el estado general y escribe exactamente qué problema tuviste (por ejemplo, con qué arma se te pasa o si quieres jugar combinado).</p>
+
+      <div class="feedback-grid">
+        <button type="button" class="fb-card" id="fb-over" onclick="selectFeedback('over')">
+          <h3>Se pasa (arriba / mucho giro)</h3>
+          <p>La mira sube de más sobre la cabeza o gira demasiado brusco. Bajaremos las miras clave.</p>
+        </button>
+        <button type="button" class="fb-card" id="fb-stuck" onclick="selectFeedback('stuck')">
+          <h3>Se queda pegada (pesada / corta)</h3>
+          <p>Cuesta subir la mira al pecho o girar rápido. Subiremos las miras correspondientes.</p>
+        </button>
+        <button type="button" class="fb-card" id="fb-smooth" onclick="selectFeedback('smooth')">
+          <h3>Totalmente lisa (me sirvió)</h3>
+          <p>Buen levantamiento y control estable. Guardamos esta configuración como base ganadora.</p>
+        </button>
+      </div>
+
+      <div class="field" style="margin-bottom: 16px;">
+        <label for="exactIssueInput">Describe tu problema exacto (arma, modo o estilo)</label>
+        <textarea id="exactIssueInput" placeholder="Ej.: Se me pasa mucho con la M1014 / MP40, o quiero jugar combinado de escopeta y franco / pared gloo..."></textarea>
+        <span class="hint">Detecta palabras clave como escopeta, M1014, MP40, desert, AWM, franco, combinado, gloo o PVP.</span>
+        <div class="chip-row">
+          <button type="button" class="chip-btn" onclick="appendIssueHint('Se me pasa con escopeta / tiro corto')">+ Se pasa con escopeta</button>
+          <button type="button" class="chip-btn" onclick="appendIssueHint('Se me queda pegada en SMG / levantamiento')">+ Pegada en SMG</button>
+          <button type="button" class="chip-btn" onclick="appendIssueHint('Quiero jugar combinado (escopeta + franco / gloo)')">+ Juego combinado</button>
+          <button type="button" class="chip-btn" onclick="appendIssueHint('Se pasa en miras largas / AWM')">+ Se pasa en miras/AWM</button>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="intensitySelect">¿Qué tanto se pasa o se queda pegada?</label>
+          <select id="intensitySelect">
+            <option value="leve">Un poco / leve (-4 o +4 pts)</option>
+            <option value="moderado" selected>Moderado (-8 o +8 pts)</option>
+            <option value="mucho">Bastante / extremo (-14 o +14 pts)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="focusScope">¿Dónde lo notaste más?</label>
+          <select id="focusScope">
+            <option value="all">En general (General, Punto Rojo y Miras)</option>
+            <option value="headshot">Al levantar mira (General y Punto Rojo)</option>
+            <option value="scopes">En miras largas (Mira 2x, Mira 4x y AWM)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="action-btn btn-primary" onclick="applyCorrection()">
+          Aplicar corrección y ver nueva tabla
+        </button>
+        <button type="button" class="action-btn btn-ff" onclick="launchFreeFire()">
+          Volver a Free Fire a probar
+        </button>
+      </div>
+
+      <div id="correctionSummary" style="margin-top: 16px;"></div>
+      <div id="historyBox" style="margin-top: 14px;"></div>
+    </section>
+
+    <!-- PASO 4: ÁREA VIP (CON CONTRASEÑA: Pros + Tips + Comandos Brevent) -->
+    <section class="panel" id="panel-4">
+      <div class="vip-shell">
+      <div id="vipLockedView">
+        <div class="vip-lock-box">
+          <h3>👑 Área VIP — Acceso Restringido</h3>
+          <p class="section-sub" style="margin-bottom:14px;">Ingresa la contraseña exclusiva para desbloquear: pros, tips, sensi Pro auto-detect, HUD, combos y Brevent.</p>
+          <div class="field" style="text-align:left; margin-bottom:12px;">
+            <label for="vipPasswordInput">Contraseña VIP</label>
+            <input type="password" id="vipPasswordInput" placeholder="Escribe la contraseña..." onkeydown="if(event.key==='Enter') unlockVip()" />
+          </div>
+          <button type="button" class="action-btn btn-vip" style="width:100%;" onclick="unlockVip()">
+            Desbloquear Área VIP
+          </button>
+          <p class="hint" id="vipErrorMsg" style="color:#f87171; margin-top:10px; display:none;">Contraseña incorrecta. Verifica e intenta de nuevo.</p>
+        </div>
+      </div>
+
+      <div id="vipUnlockedView" style="display:none;">
+        <div class="vip-hero" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
+          <div style="position:relative;z-index:1;">
+            <div style="font-size:0.7rem;font-weight:800;letter-spacing:0.22em;color:#fde047;opacity:0.9;margin-bottom:4px;">PREMIUM UNLOCKED</div>
+            <h2 class="section-title" style="color:#fef08a;margin:0;text-shadow:0 0 20px rgba(250,204,21,0.35);">👑 Área VIP Desbloqueada</h2>
+            <p class="section-sub" style="margin:6px 0 0;">Pros · Tips · Sensi Pro · HUD · Combos · Brevent</p>
+          </div>
+          <button type="button" class="action-btn btn-secondary" style="position:relative;z-index:1;" onclick="lockVip()">Bloquear VIP</button>
+        </div>
+
+        <!-- Selector interno del Área VIP -->
+        <div class="vip-subnav">
+          <button type="button" class="vip-subbtn active" id="vipTab-pros" onclick="switchVipTab('pros')">🏆 Pros</button>
+          <button type="button" class="vip-subbtn" id="vipTab-tips" onclick="switchVipTab('tips')">💡 Tips</button>
+          <button type="button" class="vip-subbtn" id="vipTab-sensipro" onclick="switchVipTab('sensipro')">🎯 Sensi Pro</button>
+          <button type="button" class="vip-subbtn" id="vipTab-hud" onclick="switchVipTab('hud')">🎮 HUD</button>
+          <button type="button" class="vip-subbtn" id="vipTab-combos" onclick="switchVipTab('combos')">⚡ Combos</button>
+          <button type="button" class="vip-subbtn" id="vipTab-brevent" onclick="switchVipTab('brevent')">📱 Brevent</button>
+        </div>
+
+        <!-- Sub-sección VIP 1: Jugadores conocidos -->
+        <div class="vip-section active" id="vipSec-pros">
+          <div class="vip-toolbar">
+            <div class="search-box">
+              <span class="search-icon" aria-hidden="true">🔍</span>
+              <input
+                type="text"
+                id="proSearchInput"
+                class="search-input"
+                placeholder="Buscar jugador famoso (ej. Hermanos Gamer, L Gan, Nobru, White444...)"
+                oninput="renderProPlayers()"
+              />
+              <button type="button" class="search-clear" title="Limpiar búsqueda" onclick="clearProSearch()">✕</button>
+            </div>
+            <span class="vip-count-pill" id="proCountBadge">100 jugadores disponibles</span>
+          </div>
+          <div class="pro-grid" id="proPlayersGrid"></div>
+        </div>
+
+        <!-- Sub-sección VIP 2: Tips para mejorar -->
+        <div class="vip-section" id="vipSec-tips">
+          <div class="vip-story-card">
+            <div class="vip-story-header">
+              <h3>✍️ Tu historia y lo que quieres mejorar</h3>
+              <span class="vip-badge-soft">Con tus propias palabras</span>
+            </div>
+            <p class="section-sub" style="margin-bottom:12px;">Cuéntame qué te pasa en tus partidas, qué quieres mejorar o qué situación te cuesta trabajo con tus propias palabras.</p>
+            <div class="field" style="margin-bottom:10px;">
+              <label for="userImprovementStoryInput">Escribe lo que quieres mejorar o tu historia</label>
+              <textarea id="userImprovementStoryInput" placeholder="Ej.: Cuando juego PvP rápido y pongo pared gloo me pongo nervioso o levanto muy rápido y se me pasa, quiero mejorar mi calma y precisión..." oninput="syncVipInputs()"></textarea>
+            </div>
+            <div class="btn-row" style="margin-top:4px;">
+              <button type="button" class="action-btn btn-vip" onclick="saveImprovementStory()">Guardar en mi bitácora</button>
+              <button type="button" class="action-btn btn-secondary" onclick="clearImprovementStoryInput()">Limpiar texto</button>
+            </div>
+            <div id="savedStoriesList" style="margin-top:12px;"></div>
+          </div>
+
+          <div class="tip-grid" id="tipsGrid"></div>
+        </div>
+
+        <!-- Sub-sección VIP: Sensibilidad Pro auto-calibrada -->
+        <div class="vip-section" id="vipSec-sensipro">
+          <div class="vip-story-card">
+            <div class="vip-story-header">
+              <h3>🎯 Sensibilidad Pro calibrada</h3>
+              <span class="vip-badge-soft">VIP superior · prioriza armas / skill</span>
+            </div>
+            <p class="section-sub" style="margin-bottom:12px;">Nivel <strong>VIP</strong>: detecta el celular y además prioriza <em>armas</em> o <em>habilidades</em> para una sensi más fina que el calibrador normal.</p>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="proRoleSelect">Rol para esta sensi</label>
+                <select id="proRoleSelect">
+                  <option value="pvp" selected>PvP / 1v1</option>
+                  <option value="rusher">Rusher</option>
+                  <option value="soporte">Soporte</option>
+                  <option value="francotirador">Francotirador</option>
+                  <option value="hibrido">Híbrido</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="proPrioritySelect">¿Qué quieres priorizar?</label>
+                <select id="proPrioritySelect">
+                  <option value="equilibrado" selected>Equilibrado (todo)</option>
+                  <option value="escopeta">Armas: Escopeta / close</option>
+                  <option value="smg">Armas: SMG / spray</option>
+                  <option value="rifle">Armas: Rifle / media</option>
+                  <option value="franco">Armas: Franco / AWM</option>
+                  <option value="movilidad">Habilidad: Movilidad + gloo</option>
+                  <option value="precision">Habilidad: Precisión / headshot</option>
+                  <option value="skills">Habilidad: Skills / pelea skill</option>
+                  <option value="cura">Habilidad: Cura / supervivencia</option>
+                </select>
+                <span class="hint">VIP: ajusta General, Punto Rojo, miras y cámara según arma o skill.</span>
+              </div>
+              <div class="field">
+                <label for="proDeviceOverride">Tu celular (corrige si falla el auto)</label>
+                <select id="proDeviceOverride">
+                  <option value="auto" selected>Detectar automático</option>
+                  <option value="mid_rugged">Cubot KingKong Power 5 / resistente</option>
+                  <option value="mid_motorola">Motorola / gama media Android</option>
+                  <option value="low_end">Gama baja (2–4 GB RAM)</option>
+                  <option value="high_end">Gama alta / 90–120 Hz</option>
+                  <option value="custom">Otro (usar detección + ajustes genéricos)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="proDpiOverride">DPI manual (opcional)</label>
+                <input type="number" id="proDpiOverride" min="0" max="1400" step="10" placeholder="Deja vacío = auto" />
+              </div>
+            </div>
+
+            <div class="btn-row">
+              <button type="button" class="action-btn btn-vip" onclick="detectDeviceAndCalibrate()">🔍 Detectar / calibrar Pro</button>
+              <button type="button" class="action-btn btn-secondary" onclick="applyProSensToMain()">Cargar en mi tabla (Paso 2)</button>
+              <button type="button" class="action-btn btn-ghost" onclick="copyProSensText()">Copiar valores</button>
+            </div>
+          </div>
+
+          <div id="proDetectCard" class="detect-card" style="display:none;">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;">
+              <strong style="color:#fde047;">Dispositivo detectado</strong>
+              <span class="vip-badge-soft" id="proDetectStatus">Listo</span>
+            </div>
+            <div class="detect-grid" id="proDetectGrid"></div>
+          </div>
+
+          <div id="proSensResult" class="hud-result-box" style="display:none;"></div>
+        </div>
+
+        <!-- Sub-sección VIP: HUD personalizado -->
+        <div class="vip-section" id="vipSec-hud">
+          <div class="vip-story-card">
+            <div class="vip-story-header">
+              <h3>🎮 Generador de HUD a tu medida</h3>
+              <span class="vip-badge-soft">Layouts según tu estilo</span>
+            </div>
+            <p class="section-sub" style="margin-bottom:14px;">Responde cómo juegas y te armo una recomendación de posición de botones (disparo, gloo, mira, skills, etc.).</p>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="hudFingersSelect">¿Con cuántos dedos juegas?</label>
+                <select id="hudFingersSelect">
+                  <option value="2" selected>2 dedos (clásico / pulgares)</option>
+                  <option value="3">3 dedos (índice + pulgares)</option>
+                  <option value="4">4 dedos / Claw</option>
+                  <option value="5">5 dedos / Full claw</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="hudRoleSelect">¿Qué rol o estilo usas más?</label>
+                <select id="hudRoleSelect">
+                  <option value="rusher">Rusher / agresivo corto</option>
+                  <option value="pvp" selected>PvP / 1v1 y duelos</option>
+                  <option value="soporte">Soporte / equipo y media</option>
+                  <option value="franco">Francotirador / miras largas</option>
+                  <option value="hibrido">Híbrido / todo terreno</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="hudPrioritySelect">¿Qué quieres priorizar en el HUD?</label>
+                <select id="hudPrioritySelect">
+                  <option value="movilidad" selected>Movilidad + pared gloo rápida</option>
+                  <option value="precision">Precisión y levantamiento limpio</option>
+                  <option value="skills">Habilidades / skills siempre a mano</option>
+                  <option value="cura">Curación y supervivencia rápida</option>
+                  <option value="equilibrado">Equilibrado para todo</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="hudFireSizeSelect">Tamaño del botón de disparo</label>
+                <select id="hudFireSizeSelect">
+                  <option value="grande" selected>Grande (42–55%) — más recorrido de mira</option>
+                  <option value="medio">Medio (35–42%) — balance</option>
+                  <option value="compacto">Compacto (28–35%) — más espacio en pantalla</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field" style="margin-bottom:10px;">
+              <label for="hudExtraInput">Detalle extra (opcional)</label>
+              <textarea id="hudExtraInput" placeholder="Ej.: Juego con 2 dedos y quiero el disparo abajo a la derecha, gloo cerca del pulgar izquierdo..."></textarea>
+              <span class="hint">El código solo aparece cuando pulses <strong>Generar mi HUD + código</strong>.</span>
+            </div>
+
+            <div class="btn-row">
+              <button type="button" class="action-btn btn-vip" onclick="generateHudLayout()">Generar mi HUD + código</button>
+              <button type="button" class="action-btn btn-secondary" onclick="copyHudLayout()">Copiar código HUD</button>
+            </div>
+          </div>
+
+          <div id="hudResultBox" class="hud-result-box" style="display:none;"></div>
+        </div>
+
+        <!-- Sub-sección VIP 4: Combos de habilidades -->
+        <div class="vip-section" id="vipSec-combos">
+          <div class="vip-story-card">
+            <div class="vip-story-header">
+              <h3>⚡ Combo perfecto</h3>
+              <span class="vip-badge-soft">Activa · 3 pasivas · Mascota · Objeto</span>
+            </div>
+            <p class="section-sub" style="margin-bottom:14px;">Elige modo y rol. Al generar te armamos el <strong>combo completo</strong> como en el juego: 1 activa + 3 pasivas + mascota + objeto, con qué hace cada skill.</p>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="comboModeSelect">Modo</label>
+                <select id="comboModeSelect">
+                  <option value="br">Battle Royale (BR)</option>
+                  <option value="clasificatoria" selected>Clasificatoria / Ranked</option>
+                  <option value="pvp">PvP / Duelos 1v1</option>
+                  <option value="escuadra">Escuadra / CS</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="comboPurposeSelect">Rol del combo</label>
+                <select id="comboPurposeSelect">
+                  <option value="rushear" selected>Rusher</option>
+                  <option value="soportar">Soporte</option>
+                  <option value="curar">Curación</option>
+                  <option value="vida">Supervivencia</option>
+                  <option value="escape">Escape / rotación</option>
+                  <option value="versatil">Versátil</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="comboRoleSelect">Tu posición</label>
+                <select id="comboRoleSelect">
+                  <option value="entry" selected>Entry / primer contacto</option>
+                  <option value="mid">Mid / segunda línea</option>
+                  <option value="anchor">Anchor / atrás</option>
+                  <option value="solo">Solo / 1vX</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="comboStyleSelect">Estilo de pelea</label>
+                <select id="comboStyleSelect">
+                  <option value="corto" selected>Corta (escopeta / SMG)</option>
+                  <option value="media">Media distancia</option>
+                  <option value="largo">Larga / franco</option>
+                  <option value="mixto">Mixto</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="btn-row">
+              <button type="button" class="action-btn btn-vip" onclick="generateSkillCombo()">Generar combo perfecto</button>
+              <button type="button" class="action-btn btn-secondary" onclick="copySkillCombo()">Copiar combo</button>
+              <button type="button" class="action-btn btn-ghost" onclick="generateSkillCombo()">Otro combo (variar)</button>
+            </div>
+          </div>
+
+          <div id="comboResultBox" class="combo-result-box" style="display:none;"></div>
+        </div>
+
+        <!-- Sub-sección VIP 5: Comandos Brevent -->
+        <div class="vip-section" id="vipSec-brevent">
+          <div class="brevent-custom-box">
+            <div class="vip-story-header">
+              <h3>⚡ Comandos Brevent a tu medida</h3>
+              <span class="vip-badge-soft">Hasta 10 códigos · sin root</span>
+            </div>
+            <p class="section-sub" style="margin-bottom:14px;">Escribe <strong>exactamente</strong> tu problema. Te generamos hasta <strong>10 comandos</strong> listos para pegar en Brevent (uno por línea o el pack completo).</p>
+
+            <div class="field" style="margin-bottom:10px;">
+              <label for="breventPackageSelect">Versión de Free Fire</label>
+              <select id="breventPackageSelect">
+                <option value="com.dts.freefireth">Free Fire Normal (com.dts.freefireth)</option>
+                <option value="com.dts.freefiremax">Free Fire MAX (com.dts.freefiremax)</option>
+              </select>
+            </div>
+
+            <div class="field" style="margin-bottom:6px;">
+              <label for="breventExactProblemInput">Pon aquí tu problema exactamente</label>
+              <textarea id="breventExactProblemInput" placeholder="Ej.: Quiero activar el toque suave en mi Motorola / el dedo responde tarde / se me alenta en zonas cerradas / tirones de FPS..."></textarea>
+              <span class="hint">Ejemplos: toque suave, input lag, mira pesada, FPS bajos, calor, RAM, animaciones lentas…</span>
+            </div>
+
+            <div class="btn-row">
+              <button type="button" class="action-btn btn-vip" onclick="generateBreventCommand()">Generar hasta 10 comandos</button>
+              <button type="button" class="action-btn btn-secondary" onclick="copyBreventCommand()">Copiar todos</button>
+            </div>
+          </div>
+
+          <div id="breventExplanation" class="notice" style="margin-top:12px; border-color:rgba(234,179,8,0.45); display:none;"></div>
+          <div id="breventCmdsList" style="display:none; margin-top:12px;"></div>
+          <div class="code-box" id="breventCodeBox" style="display:none;"></div>
+
+          <div class="cmd-actions-bar" id="breventActionsBar" style="display:none;">
+            <span class="cmd-tag-pill" id="breventDetectedTag">—</span>
+            <button type="button" class="action-btn btn-vip" onclick="copyBreventCommand()">Copiar pack completo</button>
+          </div>
+        </div>
+      </div>
+      </div><!-- /.vip-shell -->
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+
+    // Garantizar que el cambio de pestañas nunca quede bloqueado por estado corrupto
+    window.addEventListener("error", function(ev) {
+      console.warn("Error controlado:", ev.message);
+    });
+
+    const STORAGE_KEY = "ff_sens_auto_calibrator_v6";
+    const VIP_PASS = "chifershks";
+
+    const ROLE_THEMES = {
+      pvp: {
+        name: "PvP",
+        icon: "💀",
+        color: "#ef4444",
+        glow: "rgba(239, 68, 68, 0.24)",
+        desc: "Rojo Calavera"
+      },
+      rusher: {
+        name: "Rusher",
+        icon: "🔥",
+        color: "#fb923c",
+        glow: "rgba(251, 146, 60, 0.24)",
+        desc: "Naranja Fuego"
+      },
+      soporte: {
+        name: "Soporte",
+        icon: "🛡️",
+        color: "#38bdf8",
+        glow: "rgba(56, 189, 248, 0.24)",
+        desc: "Azul Táctico"
+      },
+      francotirador: {
+        name: "Francotirador",
+        icon: "🎯",
+        color: "#a855f7",
+        glow: "rgba(168, 85, 247, 0.24)",
+        desc: "Morado Precisión"
+      },
+      hibrido: {
+        name: "Híbrido",
+        icon: "⚡",
+        color: "#10b981",
+        glow: "rgba(16, 185, 129, 0.24)",
+        desc: "Esmeralda Versátil"
+      }
+    };
+
+    const PRO_PLAYERS = [
+      {
+        "name": "Hermanos Gamer",
+        "tag": "Dúo / PvP & Escopeta · LATAM",
+        "dpi": 650,
+        "note": "Equilibrada para duelos rápidos, pared gloo veloz y levantar mira limpio con escopeta y SMG.",
+        "sens": {
+          "general": 190,
+          "redDot": 193,
+          "scope2x": 171,
+          "scope4x": 153,
+          "awm": 109,
+          "freeLook": 175
+        }
+      },
+      {
+        "name": "L Gan",
+        "tag": "Precisión / Levantamiento & PvP",
+        "dpi": 620,
+        "note": "Pensada para subir mira con firmeza sin que se pase de la cabeza en intercambios directos.",
+        "sens": {
+          "general": 185,
+          "redDot": 189,
+          "scope2x": 167,
+          "scope4x": 149,
+          "awm": 104,
+          "freeLook": 169
+        }
+      },
+      {
+        "name": "Nobru",
+        "tag": "Rush / Versátil · Brasil",
+        "dpi": 600,
+        "note": "Balance ideal entre movimiento agresivo, levantamiento en SMG y control estable.",
+        "sens": {
+          "general": 182,
+          "redDot": 186,
+          "scope2x": 170,
+          "scope4x": 158,
+          "awm": 112,
+          "freeLook": 168
+        }
+      },
+      {
+        "name": "White444",
+        "tag": "One-Tap / PvP · Desert & M1887",
+        "dpi": 720,
+        "note": "Enfocada en tiros a un toque con escopeta y Desert Eagle con giro rápido.",
+        "sens": {
+          "general": 194,
+          "redDot": 196,
+          "scope2x": 174,
+          "scope4x": 152,
+          "awm": 105,
+          "freeLook": 180
+        }
+      },
+      {
+        "name": "Apelapato",
+        "tag": "Movilidad / Paredes Gloo 360°",
+        "dpi": 800,
+        "note": "Rotación ultrarrápida para agacharse, poner pared gloo y salir disparando.",
+        "sens": {
+          "general": 198,
+          "redDot": 192,
+          "scope2x": 176,
+          "scope4x": 160,
+          "awm": 115,
+          "freeLook": 185
+        }
+      },
+      {
+        "name": "B2K (Born2Kill)",
+        "tag": "Doble Franco / AWM + Rush",
+        "dpi": 580,
+        "note": "Precisión quirúrgica en AWM/M82B combinada con buena respuesta a corta distancia.",
+        "sens": {
+          "general": 174,
+          "redDot": 178,
+          "scope2x": 162,
+          "scope4x": 144,
+          "awm": 96,
+          "freeLook": 160
+        }
+      },
+      {
+        "name": "DomiDios",
+        "tag": "PvP LATAM / Escopeta & SMG",
+        "dpi": 640,
+        "note": "Levantamiento en J suave para evitar que las balas se pasen por encima de la cabeza.",
+        "sens": {
+          "general": 188,
+          "redDot": 191,
+          "scope2x": 168,
+          "scope4x": 150,
+          "awm": 108,
+          "freeLook": 172
+        }
+      },
+      {
+        "name": "TheDonato",
+        "tag": "Control Total / Sin DPI Alto",
+        "dpi": 0,
+        "note": "Excelente si juegas sin modificar DPI o en pantallas con buena respuesta nativa.",
+        "sens": {
+          "general": 176,
+          "redDot": 182,
+          "scope2x": 166,
+          "scope4x": 154,
+          "awm": 114,
+          "freeLook": 162
+        }
+      },
+      {
+        "name": "Ruok FF",
+        "tag": "Movilidad & One-Tap · Rápido",
+        "dpi": 750,
+        "note": "Alta respuesta para movimientos ágiles, tiros rápidos en corta y control sólido en media distancia.",
+        "sens": {
+          "general": 195,
+          "redDot": 191,
+          "scope2x": 172,
+          "scope4x": 155,
+          "awm": 107,
+          "freeLook": 182
+        }
+      },
+      {
+        "name": "Cerol",
+        "tag": "Táctico / Escuadra & Control",
+        "dpi": 500,
+        "note": "Estabilidad en ráfagas largas, colocación de gloo y consistencia en partidas competitivas.",
+        "sens": {
+          "general": 170,
+          "redDot": 176,
+          "scope2x": 160,
+          "scope4x": 145,
+          "awm": 102,
+          "freeLook": 156
+        }
+      },
+      {
+        "name": "Yair17",
+        "tag": "PvP / Tiro Limpio · LATAM",
+        "dpi": 660,
+        "note": "Buen ritmo para levantar mira en duelos 1v1 sin perder control en miras intermedias.",
+        "sens": {
+          "general": 187,
+          "redDot": 190,
+          "scope2x": 169,
+          "scope4x": 151,
+          "awm": 106,
+          "freeLook": 174
+        }
+      },
+      {
+        "name": "MrStiven",
+        "tag": "Agresivo / Entretenimiento & Rush",
+        "dpi": 560,
+        "note": "Configuración dinámica para jugar suelto, rotar rápido y conectar tiros a corta y media.",
+        "sens": {
+          "general": 180,
+          "redDot": 185,
+          "scope2x": 165,
+          "scope4x": 148,
+          "awm": 110,
+          "freeLook": 166
+        }
+      },
+      {
+        "name": "Bak",
+        "tag": "PvP / Escopeta & Gloo",
+        "dpi": 0,
+        "note": "Ajuste ágil para duelos 1v1, tiro rápido y levantamiento limpio.",
+        "sens": {
+          "general": 165,
+          "redDot": 162,
+          "scope2x": 147,
+          "scope4x": 133,
+          "awm": 92,
+          "freeLook": 155
+        }
+      },
+      {
+        "name": "El Gato",
+        "tag": "Rush / SMG & Corta",
+        "dpi": 450,
+        "note": "Alta fluidez en movimiento y levantamiento veloz a corta distancia.",
+        "sens": {
+          "general": 172,
+          "redDot": 170,
+          "scope2x": 153,
+          "scope4x": 138,
+          "awm": 97,
+          "freeLook": 163
+        }
+      },
+      {
+        "name": "Level Up",
+        "tag": "Precisión / Mira 2x & 4x",
+        "dpi": 500,
+        "note": "Control firme para ráfagas medias y seguimiento de objetivo.",
+        "sens": {
+          "general": 179,
+          "redDot": 178,
+          "scope2x": 159,
+          "scope4x": 143,
+          "awm": 102,
+          "freeLook": 171
+        }
+      },
+      {
+        "name": "M8N",
+        "tag": "Franco / AWM & M82B",
+        "dpi": 560,
+        "note": "Miras calibradas para disparos certeros y transición rápida.",
+        "sens": {
+          "general": 186,
+          "redDot": 186,
+          "scope2x": 165,
+          "scope4x": 148,
+          "awm": 107,
+          "freeLook": 179
+        }
+      },
+      {
+        "name": "Two9",
+        "tag": "Híbrido / Todo Terreno",
+        "dpi": 600,
+        "note": "Equilibrio entre movilidad, pared gloo y tiro estable.",
+        "sens": {
+          "general": 193,
+          "redDot": 194,
+          "scope2x": 171,
+          "scope4x": 153,
+          "awm": 112,
+          "freeLook": 187
+        }
+      },
+      {
+        "name": "Vincenzo",
+        "tag": "One-Tap / Desert & Dos Tiros",
+        "dpi": 640,
+        "note": "Levantamiento controlado para buscar tiros directos a la cabeza.",
+        "sens": {
+          "general": 166,
+          "redDot": 168,
+          "scope2x": 143,
+          "scope4x": 124,
+          "awm": 117,
+          "freeLook": 161
+        }
+      },
+      {
+        "name": "Raistar",
+        "tag": "PvP / Escopeta & Gloo",
+        "dpi": 680,
+        "note": "Ajuste ágil para duelos 1v1, tiro rápido y levantamiento limpio.",
+        "sens": {
+          "general": 173,
+          "redDot": 176,
+          "scope2x": 149,
+          "scope4x": 129,
+          "awm": 94,
+          "freeLook": 169
+        }
+      },
+      {
+        "name": "Jota FF",
+        "tag": "Rush / SMG & Corta",
+        "dpi": 720,
+        "note": "Alta fluidez en movimiento y levantamiento veloz a corta distancia.",
+        "sens": {
+          "general": 180,
+          "redDot": 184,
+          "scope2x": 155,
+          "scope4x": 141,
+          "awm": 99,
+          "freeLook": 177
+        }
+      },
+      {
+        "name": "J9 FF",
+        "tag": "Precisión / Mira 2x & 4x",
+        "dpi": 780,
+        "note": "Control firme para ráfagas medias y seguimiento de objetivo.",
+        "sens": {
+          "general": 187,
+          "redDot": 192,
+          "scope2x": 169,
+          "scope4x": 154,
+          "awm": 104,
+          "freeLook": 185
+        }
+      },
+      {
+        "name": "Antronixx",
+        "tag": "Franco / AWM & M82B",
+        "dpi": 840,
+        "note": "Miras calibradas para disparos certeros y transición rápida.",
+        "sens": {
+          "general": 194,
+          "redDot": 191,
+          "scope2x": 175,
+          "scope4x": 159,
+          "awm": 109,
+          "freeLook": 193
+        }
+      },
+      {
+        "name": "BoomSniper",
+        "tag": "Híbrido / Todo Terreno",
+        "dpi": 0,
+        "note": "Equilibrio entre movilidad, pared gloo y tiro estable.",
+        "sens": {
+          "general": 167,
+          "redDot": 165,
+          "scope2x": 147,
+          "scope4x": 130,
+          "awm": 114,
+          "freeLook": 167
+        }
+      },
+      {
+        "name": "Jeanki",
+        "tag": "One-Tap / Desert & Dos Tiros",
+        "dpi": 450,
+        "note": "Levantamiento controlado para buscar tiros directos a la cabeza.",
+        "sens": {
+          "general": 174,
+          "redDot": 173,
+          "scope2x": 153,
+          "scope4x": 135,
+          "awm": 119,
+          "freeLook": 175
+        }
+      },
+      {
+        "name": "Wattson",
+        "tag": "PvP / Escopeta & Gloo",
+        "dpi": 500,
+        "note": "Ajuste ágil para duelos 1v1, tiro rápido y levantamiento limpio.",
+        "sens": {
+          "general": 181,
+          "redDot": 181,
+          "scope2x": 159,
+          "scope4x": 140,
+          "awm": 96,
+          "freeLook": 171
+        }
+      },
+      {
+        "name": "P90 Pro",
+        "tag": "Rush / SMG & Corta",
+        "dpi": 560,
+        "note": "Alta fluidez en movimiento y levantamiento veloz a corta distancia.",
+        "sens": {
+          "general": 188,
+          "redDot": 189,
+          "scope2x": 165,
+          "scope4x": 145,
+          "awm": 101,
+          "freeLook": 179
+        }
+      },
+      {
+        "name": "Kaos FF",
+        "tag": "Precisión / Mira 2x & 4x",
+        "dpi": 600,
+        "note": "Control firme para ráfagas medias y seguimiento de objetivo.",
+        "sens": {
+          "general": 195,
+          "redDot": 197,
+          "scope2x": 171,
+          "scope4x": 157,
+          "awm": 106,
+          "freeLook": 187
+        }
+      },
+      {
+        "name": "Zonic",
+        "tag": "Franco / AWM & M82B",
+        "dpi": 640,
+        "note": "Miras calibradas para disparos certeros y transición rápida.",
+        "sens": {
+          "general": 168,
+          "redDot": 171,
+          "scope2x": 143,
+          "scope4x": 128,
+          "awm": 111,
+          "freeLook": 161
+        }
+      },
+      {
+        "name": "Fenix FF",
+        "tag": "Híbrido / Todo Terreno",
+        "dpi": 680,
+        "note": "Equilibrio entre movilidad, pared gloo y tiro estable.",
+        "sens": {
+          "general": 175,
+          "redDot": 179,
+          "scope2x": 157,
+          "scope4x": 141,
+          "awm": 116,
+          "freeLook": 169
+        }
+      },
+      {
+        "name": "Ghost PVP",
+        "tag": "One-Tap / Desert & Dos Tiros",
+        "dpi": 720,
+        "note": "Levantamiento controlado para buscar tiros directos a la cabeza.",
+        "sens": {
+          "general": 182,
+          "redDot": 187,
+          "scope2x": 163,
+          "scope4x": 146,
+          "awm": 93,
+          "freeLook": 177
+        }
+      },
+      {
+        "name": "Vortex",
+        "tag": "PvP / Escopeta & Gloo",
+        "dpi": 780,
+        "note": "Ajuste ágil para duelos 1v1, tiro rápido y levantamiento limpio.",
+        "sens": {
+          "general": 189,
+          "redDot": 186,
+          "scope2x": 169,
+          "scope4x": 151,
+          "awm": 98,
+          "freeLook": 185
+        }
+      },
+      {
+        "name": "SniperX",
+        "tag": "Rush / SMG & Corta",
+        "dpi": 840,
+        "note": "Alta fluidez en movimiento y levantamiento veloz a corta distancia.",
+        "sens": {
+          "general": 196,
+          "redDot": 194,
+          "scope2x": 175,
+          "scope4x": 156,
+          "awm": 103,
+          "freeLook": 193
+        }
+      },
+      {
+        "name": "Dante FF",
+        "tag": "Precisión / Mira 2x & 4x",
+        "dpi": 0,
+        "note": "Control firme para ráfagas medias y seguimiento de objetivo.",
+        "sens": {
+          "general": 169,
+          "redDot": 168,
+          "scope2x": 147,
+          "scope4x": 127,
+          "awm": 108,
+          "freeLook": 167
+        }
+      },
+      {
+        "name": "Lukas One",
+        "tag": "Franco / AWM & M82B",
+        "dpi": 450,
+        "note": "Miras calibradas para disparos certeros y transición rápida.",
+        "sens": {
+          "general": 176,
+          "redDot": 176,
+          "scope2x": 153,
+          "scope4x": 139,
+          "awm": 113,
+          "freeLook": 175
+        }
+      },
+      {
+        "name": "Kira",
+        "tag": "Híbrido / Todo Terreno",
+        "dpi": 500,
+        "note": "Equilibrio entre movilidad, pared gloo y tiro estable.",
+        "sens": {
+          "general": 183,
+          "redDot": 184,
+          "scope2x": 159,
+          "scope4x": 144,
+          "awm": 118,
+          "freeLook": 183
+        }
+      },
+      {
+        "name": "Blaze",
+        "tag": "One-Tap / Desert & Dos Tiros",
+        "dpi": 560,
+        "note": "Levantamiento controlado para buscar tiros directos a la cabeza.",
+        "sens": {
+          "general": 190,
+          "redDot": 192,
+          "scope2x": 165,
+          "scope4x": 149,
+          "awm": 95,
+          "freeLook": 191
+        }
+      },
+      {
+        "name": "CobraX",
+        "tag": "PvP / Escopeta & Gloo",
+        "dpi": 600,
+        "note": "Ajuste ágil para duelos 1v1, tiro rápido y levantamiento limpio.",
+        "sens": {
+          "general": 197,
+          "redDot": 200,
+          "scope2x": 179,
+          "scope4x": 162,
+          "awm": 100,
+          "freeLook": 187
+        }
+      },
+      {
+        "name": "Nexo",
+        "tag": "Rush / SMG & Corta",
+        "dpi": 640,
+        "note": "Alta fluidez en movimiento y levantamiento veloz a corta distancia.",
+        "sens": {
+          "general": 170,
+          "redDot": 174,
+          "scope2x": 151,
+          "scope4x": 133,
+          "awm": 105,
+          "freeLook": 161
+        }
+      },
+      {
+        "name": "Ragnar",
+        "tag": "Precisión / Mira 2x & 4x",
+        "dpi": 680,
+        "note": "Control firme para ráfagas medias y seguimiento de objetivo.",
+        "sens": {
+          "general": 177,
+          "redDot": 182,
+          "scope2x": 157,
+          "scope4x": 138,
+          "awm": 110,
+          "freeLook": 169
+        }
+      },
+      {
+        "name": "Shadow",
+        "tag": "Franco / AWM & M82B",
+        "dpi": 720,
+        "note": "Miras calibradas para disparos certeros y transición rápida.",
+        "sens": {
+          "general": 184,
+          "redDot": 181,
+          "scope2x": 163,
+          "scope4x": 143,
+          "awm": 115,
+          "freeLook": 177
+        }
+      },
+      {
+        "name": "Tigre FF",
+        "tag": "Híbrido / Todo Terreno",
+        "dpi": 780,
+        "note": "Equilibrio entre movilidad, pared gloo y tiro estable.",
+        "sens": {
+          "general": 191,
+          "redDot": 189,
+          "scope2x": 169,
+          "scope4x": 155,
+          "awm": 92,
+          "freeLook": 185
+        }
+      },
+      {
+        "name": "Titan",
+        "tag": "One-Tap / Desert & Dos Tiros",
+        "dpi": 840,
+        "note": "Levantamiento controlado para buscar tiros directos a la cabeza.",
+        "sens": {
+          "general": 198,
+          "redDot": 197,
+          "scope2x": 175,
+          "scope4x": 160,
+          "awm": 97,
+          "freeLook": 193
+        }
+      },
+      {
+        "name": "Valhalla",
+        "tag": "PvP / Escopeta & Gloo",
+        "dpi": 0,
+        "note": "Ajuste ágil para duelos 1v1, tiro rápido y levantamiento limpio.",
+        "sens": {
+          "general": 171,
+          "redDot": 171,
+          "scope2x": 147,
+          "scope4x": 131,
+          "awm": 102,
+          "freeLook": 167
+        }
+      },
+      {
+        "name": "Venom",
+        "tag": "Rush / SMG & Corta",
+        "dpi": 450,
+        "note": "Alta fluidez en movimiento y levantamiento veloz a corta distancia.",
+        "sens": {
+          "general": 178,
+          "redDot": 179,
+          "scope2x": 153,
+          "scope4x": 136,
+          "awm": 107,
+          "freeLook": 175
+        }
+      },
+      {
+        "name": "Zero",
+        "tag": "Precisión / Mira 2x & 4x",
+        "dpi": 500,
+        "note": "Control firme para ráfagas medias y seguimiento de objetivo.",
+        "sens": {
+          "general": 185,
+          "redDot": 187,
+          "scope2x": 167,
+          "scope4x": 149,
+          "awm": 112,
+          "freeLook": 183
+        }
+      },
+      {
+        "name": "Ares",
+        "tag": "Franco / AWM & M82B",
+        "dpi": 560,
+        "note": "Miras calibradas para disparos certeros y transición rápida.",
+        "sens": {
+          "general": 192,
+          "redDot": 195,
+          "scope2x": 173,
+          "scope4x": 154,
+          "awm": 117,
+          "freeLook": 191
+        }
+      },
+      {
+        "name": "Atlas",
+        "tag": "Híbrido / Todo Terreno",
+        "dpi": 600,
+        "note": "Equilibrio entre movilidad, pared gloo y tiro estable.",
+        "sens": {
+          "general": 165,
+          "redDot": 169,
+          "scope2x": 145,
+          "scope4x": 125,
+          "awm": 94,
+          "freeLook": 165
+        }
+      },
+      {
+        "name": "Brutal",
+        "tag": "One-Tap / Desert & Dos Tiros",
+        "dpi": 640,
+        "note": "Levantamiento controlado para buscar tiros directos a la cabeza.",
+        "sens": {
+          "general": 172,
+          "redDot": 177,
+          "scope2x": 151,
+          "scope4x": 137,
+          "awm": 99,
+          "freeLook": 173
+        }
+      },
+      {
+        "name": "Chifers",
+        "tag": "PvP / Escopeta & Gloo",
+        "dpi": 680,
+        "note": "Ajuste ágil para duelos 1v1, tiro rápido y levantamiento limpio.",
+        "sens": {
+          "general": 179,
+          "redDot": 176,
+          "scope2x": 157,
+          "scope4x": 142,
+          "awm": 104,
+          "freeLook": 169
+        }
+      },
+      {
+        "name": "Cronos",
+        "tag": "Rush / SMG & Corta",
+        "dpi": 720,
+        "note": "Alta fluidez en movimiento y levantamiento veloz a corta distancia.",
+        "sens": {
+          "general": 186,
+          "redDot": 184,
+          "scope2x": 163,
+          "scope4x": 147,
+          "awm": 109,
+          "freeLook": 177
+        }
+      },
+      {
+        "name": "Cypher",
+        "tag": "Precisión / Mira 2x & 4x",
+        "dpi": 780,
+        "note": "Control firme para ráfagas medias y seguimiento de objetivo.",
+        "sens": {
+          "general": 193,
+          "redDot": 192,
+          "scope2x": 169,
+          "scope4x": 152,
+          "awm": 114,
+          "freeLook": 185
+        }
+      },
+      {
+        "name": "Drako",
+        "tag": "Franco / AWM & M82B",
+        "dpi": 840,
+        "note": "Miras calibradas para disparos certeros y transición rápida.",
+        "sens": {
+          "general": 166,
+          "redDot": 166,
+          "scope2x": 141,
+          "scope4x": 123,
+          "awm": 119,
+          "freeLook": 159
+        }
+      },
+      {
+        "name": "Eclipse",
+        "tag": "Híbrido / Todo Terreno",
+        "dpi": 0,
+        "note": "Equilibrio entre movilidad, pared gloo y tiro estable.",
+        "sens": {
+          "general": 173,
+          "redDot": 174,
+          "scope2x": 155,
+          "scope4x": 136,
+          "awm": 96,
+          "freeLook": 167
+        }
+      },
+      {
+        "name": "Ember",
+        "tag": "One-Tap / Desert & Dos Tiros",
+        "dpi": 450,
+        "note": "Levantamiento controlado para buscar tiros directos a la cabeza.",
+        "sens": {
+          "general": 180,
+          "redDot": 182,
+          "scope2x": 161,
+          "scope4x": 141,
+          "awm": 101,
+          "freeLook": 175
+        }
+      },
+      {
+        "name": "Falcon",
+        "tag": "PvP / Escopeta & Gloo",
+        "dpi": 500,
+        "note": "Ajuste ágil para duelos 1v1, tiro rápido y levantamiento limpio.",
+        "sens": {
+          "general": 187,
+          "redDot": 190,
+          "scope2x": 167,
+          "scope4x": 153,
+          "awm": 106,
+          "freeLook": 183
+        }
+      },
+      {
+        "name": "FlashX",
+        "tag": "Rush / SMG & Corta",
+        "dpi": 560,
+        "note": "Alta fluidez en movimiento y levantamiento veloz a corta distancia.",
+        "sens": {
+          "general": 194,
+          "redDot": 198,
+          "scope2x": 173,
+          "scope4x": 158,
+          "awm": 111,
+          "freeLook": 191
+        }
+      },
+      {
+        "name": "Fury",
+        "tag": "Precisión / Mira 2x & 4x",
+        "dpi": 600,
+        "note": "Control firme para ráfagas medias y seguimiento de objetivo.",
+        "sens": {
+          "general": 167,
+          "redDot": 172,
+          "scope2x": 145,
+          "scope4x": 129,
+          "awm": 116,
+          "freeLook": 165
+        }
+      },
+      {
+        "name": "Glitch",
+        "tag": "Franco / AWM & M82B",
+        "dpi": 640,
+        "note": "Miras calibradas para disparos certeros y transición rápida.",
+        "sens": {
+          "general": 174,
+          "redDot": 171,
+          "scope2x": 151,
+          "scope4x": 134,
+          "awm": 93,
+          "freeLook": 173
+        }
+      },
+      {
+        "name": "Hades",
+        "tag": "Híbrido / Todo Terreno",
+        "dpi": 680,
+        "note": "Equilibrio entre movilidad, pared gloo y tiro estable.",
+        "sens": {
+          "general": 181,
+          "redDot": 179,
+          "scope2x": 157,
+          "scope4x": 139,
+          "awm": 98,
+          "freeLook": 181
+        }
+      },
+      {
+        "name": "Hawk",
+        "tag": "One-Tap / Desert & Dos Tiros",
+        "dpi": 720,
+        "note": "Levantamiento controlado para buscar tiros directos a la cabeza.",
+        "sens": {
+          "general": 188,
+          "redDot": 187,
+          "scope2x": 163,
+          "scope4x": 144,
+          "awm": 103,
+          "freeLook": 189
+        }
+      },
+      {
+        "name": "Hyper",
+        "tag": "PvP / Escopeta & Gloo",
+        "dpi": 780,
+        "note": "Ajuste ágil para duelos 1v1, tiro rápido y levantamiento limpio.",
+        "sens": {
+          "general": 195,
+          "redDot": 195,
+          "scope2x": 177,
+          "scope4x": 157,
+          "awm": 108,
+          "freeLook": 185
+        }
+      },
+      {
+        "name": "Inferno",
+        "tag": "Rush / SMG & Corta",
+        "dpi": 840,
+        "note": "Alta fluidez en movimiento y levantamiento veloz a corta distancia.",
+        "sens": {
+          "general": 168,
+          "redDot": 169,
+          "scope2x": 149,
+          "scope4x": 135,
+          "awm": 113,
+          "freeLook": 159
+        }
+      },
+      {
+        "name": "Jester",
+        "tag": "Precisión / Mira 2x & 4x",
+        "dpi": 0,
+        "note": "Control firme para ráfagas medias y seguimiento de objetivo.",
+        "sens": {
+          "general": 175,
+          "redDot": 177,
+          "scope2x": 155,
+          "scope4x": 140,
+          "awm": 118,
+          "freeLook": 167
+        }
+      },
+      {
+        "name": "Karma",
+        "tag": "Franco / AWM & M82B",
+        "dpi": 450,
+        "note": "Miras calibradas para disparos certeros y transición rápida.",
+        "sens": {
+          "general": 182,
+          "redDot": 185,
+          "scope2x": 161,
+          "scope4x": 145,
+          "awm": 95,
+          "freeLook": 175
+        }
+      },
+      {
+        "name": "Kratos",
+        "tag": "Híbrido / Todo Terreno",
+        "dpi": 500,
+        "note": "Equilibrio entre movilidad, pared gloo y tiro estable.",
+        "sens": {
+          "general": 189,
+          "redDot": 193,
+          "scope2x": 167,
+          "scope4x": 150,
+          "awm": 100,
+          "freeLook": 183
+        }
+      },
+      {
+        "name": "Legend",
+        "tag": "One-Tap / Desert & Dos Tiros",
+        "dpi": 560,
+        "note": "Levantamiento controlado para buscar tiros directos a la cabeza.",
+        "sens": {
+          "general": 196,
+          "redDot": 200,
+          "scope2x": 173,
+          "scope4x": 155,
+          "awm": 105,
+          "freeLook": 191
+        }
+      },
+      {
+        "name": "Leo FF",
+        "tag": "PvP / Escopeta & Gloo",
+        "dpi": 600,
+        "note": "Ajuste ágil para duelos 1v1, tiro rápido y levantamiento limpio.",
+        "sens": {
+          "general": 169,
+          "redDot": 166,
+          "scope2x": 145,
+          "scope4x": 126,
+          "awm": 110,
+          "freeLook": 165
+        }
+      },
+      {
+        "name": "Lobo",
+        "tag": "Rush / SMG & Corta",
+        "dpi": 640,
+        "note": "Alta fluidez en movimiento y levantamiento veloz a corta distancia.",
+        "sens": {
+          "general": 176,
+          "redDot": 174,
+          "scope2x": 151,
+          "scope4x": 131,
+          "awm": 115,
+          "freeLook": 173
+        }
+      },
+      {
+        "name": "Magma",
+        "tag": "Precisión / Mira 2x & 4x",
+        "dpi": 680,
+        "note": "Control firme para ráfagas medias y seguimiento de objetivo.",
+        "sens": {
+          "general": 183,
+          "redDot": 182,
+          "scope2x": 165,
+          "scope4x": 151,
+          "awm": 92,
+          "freeLook": 181
+        }
+      },
+      {
+        "name": "Matrix",
+        "tag": "Franco / AWM & M82B",
+        "dpi": 720,
+        "note": "Miras calibradas para disparos certeros y transición rápida.",
+        "sens": {
+          "general": 190,
+          "redDot": 190,
+          "scope2x": 171,
+          "scope4x": 156,
+          "awm": 97,
+          "freeLook": 189
+        }
+      },
+      {
+        "name": "Maverick",
+        "tag": "Híbrido / Todo Terreno",
+        "dpi": 780,
+        "note": "Equilibrio entre movilidad, pared gloo y tiro estable.",
+        "sens": {
+          "general": 197,
+          "redDot": 198,
+          "scope2x": 177,
+          "scope4x": 161,
+          "awm": 102,
+          "freeLook": 197
+        }
+      },
+      {
+        "name": "Mercy",
+        "tag": "One-Tap / Desert & Dos Tiros",
+        "dpi": 840,
+        "note": "Levantamiento controlado para buscar tiros directos a la cabeza.",
+        "sens": {
+          "general": 170,
+          "redDot": 172,
+          "scope2x": 149,
+          "scope4x": 132,
+          "awm": 107,
+          "freeLook": 171
+        }
+      },
+      {
+        "name": "Mirage",
+        "tag": "PvP / Escopeta & Gloo",
+        "dpi": 0,
+        "note": "Ajuste ágil para duelos 1v1, tiro rápido y levantamiento limpio.",
+        "sens": {
+          "general": 177,
+          "redDot": 180,
+          "scope2x": 155,
+          "scope4x": 137,
+          "awm": 112,
+          "freeLook": 167
+        }
+      },
+      {
+        "name": "Monarch",
+        "tag": "Rush / SMG & Corta",
+        "dpi": 450,
+        "note": "Alta fluidez en movimiento y levantamiento veloz a corta distancia.",
+        "sens": {
+          "general": 184,
+          "redDot": 188,
+          "scope2x": 161,
+          "scope4x": 142,
+          "awm": 117,
+          "freeLook": 175
+        }
+      },
+      {
+        "name": "Nebula",
+        "tag": "Precisión / Mira 2x & 4x",
+        "dpi": 500,
+        "note": "Control firme para ráfagas medias y seguimiento de objetivo.",
+        "sens": {
+          "general": 191,
+          "redDot": 196,
+          "scope2x": 167,
+          "scope4x": 147,
+          "awm": 94,
+          "freeLook": 183
+        }
+      },
+      {
+        "name": "Night",
+        "tag": "Franco / AWM & M82B",
+        "dpi": 560,
+        "note": "Miras calibradas para disparos certeros y transición rápida.",
+        "sens": {
+          "general": 198,
+          "redDot": 195,
+          "scope2x": 173,
+          "scope4x": 159,
+          "awm": 99,
+          "freeLook": 191
+        }
+      },
+      {
+        "name": "Ninja FF",
+        "tag": "Híbrido / Todo Terreno",
+        "dpi": 600,
+        "note": "Equilibrio entre movilidad, pared gloo y tiro estable.",
+        "sens": {
+          "general": 171,
+          "redDot": 169,
+          "scope2x": 153,
+          "scope4x": 138,
+          "awm": 104,
+          "freeLook": 165
+        }
+      },
+      {
+        "name": "Nova",
+        "tag": "One-Tap / Desert & Dos Tiros",
+        "dpi": 640,
+        "note": "Levantamiento controlado para buscar tiros directos a la cabeza.",
+        "sens": {
+          "general": 178,
+          "redDot": 177,
+          "scope2x": 159,
+          "scope4x": 143,
+          "awm": 109,
+          "freeLook": 173
+        }
+      },
+      {
+        "name": "Omega",
+        "tag": "PvP / Escopeta & Gloo",
+        "dpi": 680,
+        "note": "Ajuste ágil para duelos 1v1, tiro rápido y levantamiento limpio.",
+        "sens": {
+          "general": 185,
+          "redDot": 185,
+          "scope2x": 165,
+          "scope4x": 148,
+          "awm": 114,
+          "freeLook": 181
+        }
+      },
+      {
+        "name": "Onyx",
+        "tag": "Rush / SMG & Corta",
+        "dpi": 720,
+        "note": "Alta fluidez en movimiento y levantamiento veloz a corta distancia.",
+        "sens": {
+          "general": 192,
+          "redDot": 193,
+          "scope2x": 171,
+          "scope4x": 153,
+          "awm": 119,
+          "freeLook": 189
+        }
+      },
+      {
+        "name": "Orion",
+        "tag": "Precisión / Mira 2x & 4x",
+        "dpi": 780,
+        "note": "Control firme para ráfagas medias y seguimiento de objetivo.",
+        "sens": {
+          "general": 165,
+          "redDot": 167,
+          "scope2x": 143,
+          "scope4x": 124,
+          "awm": 96,
+          "freeLook": 163
+        }
+      },
+      {
+        "name": "Phantom",
+        "tag": "Franco / AWM & M82B",
+        "dpi": 840,
+        "note": "Miras calibradas para disparos certeros y transición rápida.",
+        "sens": {
+          "general": 172,
+          "redDot": 175,
+          "scope2x": 149,
+          "scope4x": 129,
+          "awm": 101,
+          "freeLook": 171
+        }
+      },
+      {
+        "name": "Phoenix",
+        "tag": "Híbrido / Todo Terreno",
+        "dpi": 0,
+        "note": "Equilibrio entre movilidad, pared gloo y tiro estable.",
+        "sens": {
+          "general": 179,
+          "redDot": 183,
+          "scope2x": 155,
+          "scope4x": 141,
+          "awm": 106,
+          "freeLook": 179
+        }
+      },
+      {
+        "name": "Pulse",
+        "tag": "One-Tap / Desert & Dos Tiros",
+        "dpi": 450,
+        "note": "Levantamiento controlado para buscar tiros directos a la cabeza.",
+        "sens": {
+          "general": 186,
+          "redDot": 191,
+          "scope2x": 161,
+          "scope4x": 146,
+          "awm": 111,
+          "freeLook": 187
+        }
+      },
+      {
+        "name": "Pyro",
+        "tag": "PvP / Escopeta & Gloo",
+        "dpi": 500,
+        "note": "Ajuste ágil para duelos 1v1, tiro rápido y levantamiento limpio.",
+        "sens": {
+          "general": 193,
+          "redDot": 190,
+          "scope2x": 175,
+          "scope4x": 159,
+          "awm": 116,
+          "freeLook": 183
+        }
+      },
+      {
+        "name": "Quasar",
+        "tag": "Rush / SMG & Corta",
+        "dpi": 560,
+        "note": "Alta fluidez en movimiento y levantamiento veloz a corta distancia.",
+        "sens": {
+          "general": 166,
+          "redDot": 164,
+          "scope2x": 147,
+          "scope4x": 130,
+          "awm": 93,
+          "freeLook": 157
+        }
+      },
+      {
+        "name": "Raven",
+        "tag": "Precisión / Mira 2x & 4x",
+        "dpi": 600,
+        "note": "Control firme para ráfagas medias y seguimiento de objetivo.",
+        "sens": {
+          "general": 173,
+          "redDot": 172,
+          "scope2x": 153,
+          "scope4x": 135,
+          "awm": 98,
+          "freeLook": 165
+        }
+      },
+      {
+        "name": "Reaper",
+        "tag": "Franco / AWM & M82B",
+        "dpi": 640,
+        "note": "Miras calibradas para disparos certeros y transición rápida.",
+        "sens": {
+          "general": 180,
+          "redDot": 180,
+          "scope2x": 159,
+          "scope4x": 140,
+          "awm": 103,
+          "freeLook": 173
+        }
+      },
+      {
+        "name": "Rex FF",
+        "tag": "Híbrido / Todo Terreno",
+        "dpi": 680,
+        "note": "Equilibrio entre movilidad, pared gloo y tiro estable.",
+        "sens": {
+          "general": 187,
+          "redDot": 188,
+          "scope2x": 165,
+          "scope4x": 145,
+          "awm": 108,
+          "freeLook": 181
+        }
+      },
+      {
+        "name": "Rift",
+        "tag": "One-Tap / Desert & Dos Tiros",
+        "dpi": 720,
+        "note": "Levantamiento controlado para buscar tiros directos a la cabeza.",
+        "sens": {
+          "general": 194,
+          "redDot": 196,
+          "scope2x": 171,
+          "scope4x": 157,
+          "awm": 113,
+          "freeLook": 189
+        }
+      },
+      {
+        "name": "Rogue",
+        "tag": "PvP / Escopeta & Gloo",
+        "dpi": 780,
+        "note": "Ajuste ágil para duelos 1v1, tiro rápido y levantamiento limpio.",
+        "sens": {
+          "general": 167,
+          "redDot": 170,
+          "scope2x": 143,
+          "scope4x": 128,
+          "awm": 118,
+          "freeLook": 163
+        }
+      },
+      {
+        "name": "Saber",
+        "tag": "Rush / SMG & Corta",
+        "dpi": 840,
+        "note": "Alta fluidez en movimiento y levantamiento veloz a corta distancia.",
+        "sens": {
+          "general": 174,
+          "redDot": 178,
+          "scope2x": 149,
+          "scope4x": 133,
+          "awm": 95,
+          "freeLook": 171
+        }
+      },
+      {
+        "name": "Savage",
+        "tag": "Precisión / Mira 2x & 4x",
+        "dpi": 0,
+        "note": "Control firme para ráfagas medias y seguimiento de objetivo.",
+        "sens": {
+          "general": 181,
+          "redDot": 186,
+          "scope2x": 163,
+          "scope4x": 146,
+          "awm": 100,
+          "freeLook": 179
+        }
+      },
+      {
+        "name": "Scorpio",
+        "tag": "Franco / AWM & M82B",
+        "dpi": 450,
+        "note": "Miras calibradas para disparos certeros y transición rápida.",
+        "sens": {
+          "general": 188,
+          "redDot": 185,
+          "scope2x": 169,
+          "scope4x": 151,
+          "awm": 105,
+          "freeLook": 187
+        }
+      },
+      {
+        "name": "Sentinel",
+        "tag": "Híbrido / Todo Terreno",
+        "dpi": 500,
+        "note": "Equilibrio entre movilidad, pared gloo y tiro estable.",
+        "sens": {
+          "general": 195,
+          "redDot": 193,
+          "scope2x": 175,
+          "scope4x": 156,
+          "awm": 110,
+          "freeLook": 195
+        }
+      },
+      {
+        "name": "Sigma",
+        "tag": "One-Tap / Desert & Dos Tiros",
+        "dpi": 560,
+        "note": "Levantamiento controlado para buscar tiros directos a la cabeza.",
+        "sens": {
+          "general": 168,
+          "redDot": 167,
+          "scope2x": 147,
+          "scope4x": 127,
+          "awm": 115,
+          "freeLook": 169
+        }
+      },
+      {
+        "name": "Siren",
+        "tag": "PvP / Escopeta & Gloo",
+        "dpi": 600,
+        "note": "Ajuste ágil para duelos 1v1, tiro rápido y levantamiento limpio.",
+        "sens": {
+          "general": 175,
+          "redDot": 175,
+          "scope2x": 153,
+          "scope4x": 139,
+          "awm": 92,
+          "freeLook": 165
+        }
+      },
+      {
+        "name": "Specter",
+        "tag": "Rush / SMG & Corta",
+        "dpi": 640,
+        "note": "Alta fluidez en movimiento y levantamiento veloz a corta distancia.",
+        "sens": {
+          "general": 182,
+          "redDot": 183,
+          "scope2x": 159,
+          "scope4x": 144,
+          "awm": 97,
+          "freeLook": 173
+        }
+      },
+      {
+        "name": "Storm",
+        "tag": "Precisión / Mira 2x & 4x",
+        "dpi": 680,
+        "note": "Control firme para ráfagas medias y seguimiento de objetivo.",
+        "sens": {
+          "general": 189,
+          "redDot": 191,
+          "scope2x": 165,
+          "scope4x": 149,
+          "awm": 102,
+          "freeLook": 181
+        }
+      },
+      {
+        "name": "Striker",
+        "tag": "Franco / AWM & M82B",
+        "dpi": 720,
+        "note": "Miras calibradas para disparos certeros y transición rápida.",
+        "sens": {
+          "general": 196,
+          "redDot": 199,
+          "scope2x": 171,
+          "scope4x": 154,
+          "awm": 107,
+          "freeLook": 189
+        }
+      }
+    ];
+
+    const TIPS_LIST = [
+      {
+        title: "1. Levantamiento en 'J' para corta distancia",
+        body: "Si el enemigo está muy cerca en PvP, no subas el botón recto: desliza ligeramente hacia abajo y luego sube en curva ('J'). Esto despega la mira del pecho sin pasarse de la cabeza."
+      },
+      {
+        title: "2. Tamaño y posición del botón de disparo",
+        body: "Para PvP y escopetas usa un botón entre 42% y 52% ubicado en la zona baja de la pantalla. Entre más espacio tengas arriba del botón, mayor recorrido limpio tendrás para levantar mira."
+      },
+      {
+        title: "3. Regla de oro para calibrar",
+        body: "Si los tiros pasan por arriba del casco, baja General o Punto Rojo de 5 en 5 puntos. Si se quedan pegados en el chaleco, súbelos de 5 en 5. Nunca cambies 40 puntos de golpe."
+      },
+      {
+        title: "4. Velocidad del puntero en Android",
+        body: "En Ajustes > Idioma y entrada > Velocidad del puntero, súbela al máximo (100%). Esto suaviza el micro-deslizamiento del dedo sin forzar un DPI extremo."
+      },
+      {
+        title: "5. Pared Gloo rápida en 1v1",
+        body: "Dispara, baja el dedo inmediatamente mientras tocas el botón de pared gloo con la mano izquierda y agáchate antes de soltarla. Mantén General alto para girar rápido tras cubrirte."
+      },
+      {
+        title: "6. Juego combinado (Escopeta + Franco)",
+        body: "Usa el cambio rápido de arma activo en el HUD. Dispara con escopeta a corta distancia y cambia al instante a franco sin apuntar (quick-scope) aprovechando el punto central."
+      }
+    ];
+
+    const BREVENT_PRESETS = {
+      heavy_sens: {
+        title: "Sensibilidad pesada / mejorar respuesta táctil y puntero",
+        desc: "Aumenta la velocidad del puntero del sistema y reduce la duración de pulsación mantenida para que el dedo responda al instante al levantar mira.",
+        cmd: "settings put system pointer_speed 7 && settings put secure long_press_timeout 250 && settings put secure multi_press_timeout 250"
+      },
+      touch_delay: {
+        title: "Reducir input lag / retraso táctil en pantalla",
+        desc: "Optimiza los tiempos de respuesta táctil del sistema y prioriza el rendimiento del paquete del juego en primer plano.",
+        cmd: "settings put secure long_press_timeout 200 && settings put global window_animation_scale 0.5 && settings put global transition_animation_scale 0.5 && cmd package compile -m speed-profile -f {PKG}"
+      },
+      fps_drops: {
+        title: "Estabilizar FPS y compilar shaders del juego",
+        desc: "Compila el perfil de velocidad de Free Fire para reducir tirones en enfrentamientos y limpia procesos en segundo plano innecesarios.",
+        cmd: "cmd package compile -m speed -f {PKG} && am kill-all"
+      },
+      animations: {
+        title: "Acelerar animaciones del sistema",
+        desc: "Reduce a 0.25x las escalas de animación de Android para que el teléfono se sienta más ágil y ligero al entrar o cambiar ventanas.",
+        cmd: "settings put global window_animation_scale 0.25 && settings put global transition_animation_scale 0.25 && settings put global animator_duration_scale 0.25"
+      },
+      full_optimize: {
+        title: "Combo Completo (Táctil ligero + Velocidad de puntero + Compilación FF)",
+        desc: "Aplica velocidad máxima de puntero, toque rápido, animaciones ligeras y optimización de ejecución para Free Fire sin requerir root.",
+        cmd: "settings put system pointer_speed 7 && settings put secure long_press_timeout 220 && settings put global window_animation_scale 0.25 && settings put global transition_animation_scale 0.25 && cmd package compile -m speed-profile -f {PKG}"
+      }
+    };
+
+    const SENS_KEYS = [
+      { key: "general", label: "General", sub: "Cámara 360°, movimiento, pared gloo y levantamiento base" },
+      { key: "redDot", label: "Punto Rojo", sub: "PVP, escopetas, SMG y tiros a corta distancia" },
+      { key: "scope2x", label: "Mira 2x", sub: "Media distancia y seguimiento en movimiento" },
+      { key: "scope4x", label: "Mira 4x", sub: "Larga distancia y control de retroceso" },
+      { key: "awm", label: "Mira Francotirador (AWM)", sub: "Precisión de cerrojo, franco y tiro rápido" },
+      { key: "freeLook", label: "Mirar Alrededor", sub: "Cámara libre al correr o caer" }
+    ];
+
+    const ROLE_BASE = {
+      pvp:           { general: 186, redDot: 190, scope2x: 164, scope4x: 146, awm: 112, freeLook: 170 },
+      rusher:        { general: 178, redDot: 184, scope2x: 168, scope4x: 154, awm: 118, freeLook: 165 },
+      soporte:       { general: 158, redDot: 164, scope2x: 156, scope4x: 148, awm: 110, freeLook: 145 },
+      francotirador: { general: 142, redDot: 145, scope2x: 132, scope4x: 118, awm: 86,  freeLook: 130 },
+      hibrido:       { general: 166, redDot: 172, scope2x: 160, scope4x: 146, awm: 106, freeLook: 152 }
+    };
+
+    const DEVICE_OFFSET = {
+      low_end:       { general: +12, redDot: +10, scope2x: +8,  scope4x: +6,  awm: +4, freeLook: +8,  label: "Gama baja" },
+      mid_rugged:    { general: +4,  redDot: +5,  scope2x: +3,  scope4x: +2,  awm: 0,  freeLook: +4,  label: "Cubot KingKong Power 5 / Resistente" },
+      mid_motorola:  { general: +2,  redDot: +3,  scope2x: +2,  scope4x: 0,   awm: 0,  freeLook: +2,  label: "Motorola / Gama media" },
+      high_end:      { general: -6,  redDot: -5,  scope2x: -4,  scope4x: -4,  awm: -3, freeLook: -4,  label: "Gama alta / Alta tasa Hz" },
+      custom:        { general: 0,   redDot: 0,   scope2x: 0,   scope4x: 0,   awm: 0,  freeLook: 0,   label: "Personalizado" }
+    };
+
+    let memoryStorage = {};
+    function safeGetStorage(key) {
+      try {
+        return window.localStorage.getItem(key);
+      } catch {
+        return memoryStorage[key] || null;
+      }
+    }
+    function safeSetStorage(key, val) {
+      try {
+        window.localStorage.setItem(key, val);
+      } catch {
+        memoryStorage[key] = val;
+      }
+    }
+
+    let state = loadState();
+    let selectedFeedback = null;
+
+    function defaultState() {
+      return {
+        role: "pvp",
+        dpi: 0,
+        devicePreset: "mid_rugged",
+        customDevice: "",
+        exactIssue: "",
+        improvementDraft: "",
+        improvementStories: [],
+        breventCustomProblem: "",
+        vipUnlocked: false,
+        vipSubTab: "pros",
+        currentSens: null,
+        previousSens: null,
+        lastAction: null,
+        history: []
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = safeGetStorage(STORAGE_KEY);
+        if (!raw) return defaultState();
+        return { ...defaultState(), ...JSON.parse(raw) };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      safeSetStorage(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function clamp(val) {
+      return Math.max(0, Math.min(200, Math.round(val)));
+    }
+
+    function getDeviceName() {
+      if (state.devicePreset === "custom") {
+        return (state.customDevice || "").trim() || "Dispositivo personalizado";
+      }
+      return DEVICE_OFFSET[state.devicePreset]?.label || "Dispositivo";
+    }
+
+    function applyRoleTheme(role) {
+      const theme = ROLE_THEMES[role] || ROLE_THEMES.pvp;
+      const root = document.documentElement;
+      root.style.setProperty("--role-color", theme.color);
+      root.style.setProperty("--role-glow", theme.glow);
+
+      const badge = document.getElementById("brandBadge");
+      if (badge && !badge.querySelector("img")) badge.textContent = theme.icon;
+
+      const sub = document.getElementById("roleThemeSubtitle");
+      if (sub) {
+        sub.textContent = `Modo activo: ${theme.name} (${theme.desc}) · Configura tu DPI y teléfono`;
+      }
+    }
+
+    function computeBaseSens() {
+      const base = ROLE_BASE[state.role] || ROLE_BASE.pvp;
+      const dev = DEVICE_OFFSET[state.devicePreset] || DEVICE_OFFSET.custom;
+      const dpi = Math.max(0, Number(state.dpi) || 0);
+
+      let dpiAdj = 0;
+      if (dpi > 0) {
+        dpiAdj = Math.round((440 - dpi) / 45);
+        dpiAdj = Math.max(-28, Math.min(22, dpiAdj));
+      }
+
+      const result = {};
+      for (const item of SENS_KEYS) {
+        const k = item.key;
+        const awmFactor = k === "awm" ? 0.65 : 1;
+        result[k] = clamp(base[k] + (dev[k] || 0) + Math.round(dpiAdj * awmFactor));
+      }
+      return result;
+    }
+
+    function syncLive() {
+      const dpiEl = document.getElementById("dpiInput");
+      const presetEl = document.getElementById("devicePreset");
+      const customEl = document.getElementById("customDeviceInput");
+      const issueEl = document.getElementById("exactIssueInput");
+      if (dpiEl) state.dpi = Math.max(0, Number(dpiEl.value) || 0);
+      if (presetEl) state.devicePreset = presetEl.value;
+      if (customEl) state.customDevice = customEl.value;
+      if (issueEl) state.exactIssue = issueEl.value;
+      saveState();
+    }
+
+    function appendIssueHint(text) {
+      const ta = document.getElementById("exactIssueInput");
+      const current = ta.value.trim();
+      ta.value = current ? `${current}. ${text}` : text;
+      syncLive();
+    }
+
+    function onDevicePresetChange() {
+      const preset = document.getElementById("devicePreset").value;
+      document.getElementById("customDeviceWrap").style.display = preset === "custom" ? "flex" : "none";
+      syncLive();
+    }
+
+    function selectRole(role) {
+      state.role = role;
+      document.querySelectorAll(".role-card").forEach(card => {
+        card.classList.toggle("selected", card.dataset.role === role);
+      });
+      applyRoleTheme(role);
+      saveState();
+    }
+
+    function generateAndOpenStep2() {
+      syncLive();
+      state.previousSens = state.currentSens ? { ...state.currentSens } : null;
+      state.currentSens = computeBaseSens();
+      const theme = ROLE_THEMES[state.role] || ROLE_THEMES.pvp;
+      pushHistory(`Generada base para ${theme.icon} ${theme.name.toUpperCase()} · DPI: ${state.dpi || "Sin DPI"} · ${getDeviceName()}`);
+      saveState();
+      renderSensPanel();
+      goStep(2);
+      showToast(`Sensibilidad ${theme.icon} ${theme.name} generada`);
+    }
+
+    function renderSensPanel() {
+      if (!state.currentSens) {
+        state.currentSens = computeBaseSens();
+      }
+      const s = state.currentSens;
+      const prev = state.previousSens;
+      const theme = ROLE_THEMES[state.role] || ROLE_THEMES.pvp;
+
+      document.getElementById("metaBar").innerHTML = `
+        <span>Modo/Rol: <strong>${theme.icon} ${theme.name.toUpperCase()}</strong></span>
+        <span>DPI: <strong>${state.dpi > 0 ? state.dpi : "Sin DPI (0)"}</strong></span>
+        <span>Móvil: <strong>${escapeHtml(getDeviceName())}</strong></span>
+      `;
+
+      const listEl = document.getElementById("sensList");
+      listEl.innerHTML = SENS_KEYS.map(item => {
+        const val = s[item.key];
+        const pct = Math.round((val / 200) * 100);
+        let deltaHtml = `<span class="sens-delta delta-zero">Base</span>`;
+        if (prev && typeof prev[item.key] === "number") {
+          const diff = val - prev[item.key];
+          if (diff > 0) deltaHtml = `<span class="sens-delta delta-pos">+${diff}</span>`;
+          else if (diff < 0) deltaHtml = `<span class="sens-delta delta-neg">${diff}</span>`;
+          else deltaHtml = `<span class="sens-delta delta-zero">Sin cambio</span>`;
+        }
+        return `
+          <div class="sens-item">
+            <div>
+              <div class="sens-name">${item.label}</div>
+              <div class="sens-sub">${item.sub}</div>
+            </div>
+            <div class="bar-wrap">
+              <div class="bar-fill" style="width:${pct}%"></div>
+            </div>
+            <div class="sens-val-box">
+              <span class="sens-val">${val}</span>
+              ${deltaHtml}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function launchFreeFire() {
+      if (!state.currentSens) {
+        state.currentSens = computeBaseSens();
+      }
+      state.lastAction = { type: "launched", at: Date.now() };
+      saveState();
+
+      const ffScheme = "freefire://";
+      try {
+        const a = document.createElement("a");
+        a.href = ffScheme;
+        a.style.display = "none";
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => a.remove(), 500);
+      } catch {}
+
+      showToast("Intentando abrir Free Fire... Al volver, ve al Paso 3 o toca 'Ya probé'");
+    }
+
+    function updateReturnBanner() {
+      const textEl = document.getElementById("returnText");
+      if (state.lastAction && state.lastAction.type === "launched") {
+        textEl.textContent = "¡Volviste de probar! Cuéntame cómo te fue";
+      } else {
+        textEl.textContent = "Listo para generar";
+      }
+    }
+
+    function selectFeedback(type) {
+      selectedFeedback = type;
+      document.getElementById("fb-over").classList.toggle("selected-over", type === "over");
+      document.getElementById("fb-stuck").classList.toggle("selected-stuck", type === "stuck");
+      document.getElementById("fb-smooth").classList.toggle("selected-smooth", type === "smooth");
+    }
+
+    function parseIssueAdjustments(issueText, baseDelta, defaultKeys) {
+      const t = (issueText || "").toLowerCase();
+      const notes = [];
+      const customAdjust = {};
+
+      const mentionsShotgun = /escopeta|m1014|m1887|dos tiros|charge|mag7|spas|corto|corta/.test(t);
+      const mentionsSmg = /smg|mp40|mp5|thompson|ump|mac10|vector|pecho/.test(t);
+      const mentionsSniper = /franco|awm|m82b|kar|francotirador|mira 4x|4x|2x/.test(t);
+      const mentionsCombo = /combinad|combo|hibrid|dos armas|2 armas|escopeta.*franco|franco.*escopeta/.test(t);
+      const mentionsGloo = /gloo|pared|giro|360|rapido|rápido/.test(t);
+
+      const localOver = /se me pasa|se pasa|muy alta|se va arriba/.test(t);
+      const localStuck = /se me queda pegada|se queda pegada|pegada|pesada|no sube|corta/.test(t);
+
+      let effectiveDelta = baseDelta;
+      if (!effectiveDelta) {
+        if (localOver) effectiveDelta = -6;
+        else if (localStuck) effectiveDelta = +6;
+      }
+
+      if (mentionsCombo) {
+        customAdjust.general = clamp((state.currentSens.general || 170) + (effectiveDelta || -4));
+        customAdjust.redDot = clamp((state.currentSens.redDot || 175) + (effectiveDelta ? Math.round(effectiveDelta * 0.7) : -3));
+        customAdjust.scope2x = clamp((state.currentSens.scope2x || 155) - 3);
+        customAdjust.awm = clamp((state.currentSens.awm || 105) - 5);
+        notes.push("Ajuste combinado (corta distancia + precisión en mira/AWM)");
+      }
+
+      if (mentionsShotgun) {
+        const d = effectiveDelta || -6;
+        customAdjust.redDot = clamp((customAdjust.redDot ?? state.currentSens.redDot) + d);
+        customAdjust.general = clamp((customAdjust.general ?? state.currentSens.general) + Math.round(d * 0.6));
+        notes.push(`Arma de corta/escopeta (${d > 0 ? "+" : ""}${d} en Punto Rojo)`);
+      }
+
+      if (mentionsSmg) {
+        const d = effectiveDelta || +6;
+        customAdjust.general = clamp((customAdjust.general ?? state.currentSens.general) + d);
+        customAdjust.redDot = clamp((customAdjust.redDot ?? state.currentSens.redDot) + Math.round(d * 0.8));
+        notes.push(`SMG/levantamiento (${d > 0 ? "+" : ""}${d} en General/Punto Rojo)`);
+      }
+
+      if (mentionsSniper) {
+        const d = effectiveDelta || -6;
+        customAdjust.awm = clamp((customAdjust.awm ?? state.currentSens.awm) + d);
+        customAdjust.scope4x = clamp((customAdjust.scope4x ?? state.currentSens.scope4x) + Math.round(d * 0.7));
+        notes.push(`Franco/miras largas (${d > 0 ? "+" : ""}${d} en AWM/4x)`);
+      }
+
+      if (mentionsGloo && !effectiveDelta) {
+        customAdjust.general = clamp((customAdjust.general ?? state.currentSens.general) + 5);
+        customAdjust.freeLook = clamp((customAdjust.freeLook ?? state.currentSens.freeLook) + 5);
+        notes.push("Rotación/pared gloo (+5 en General y Mirar Alrededor)");
+      }
+
+      if (Object.keys(customAdjust).length === 0 && effectiveDelta) {
+        for (const k of defaultKeys) {
+          const keyDelta = k === "awm" ? Math.round(effectiveDelta * 0.75) : effectiveDelta;
+          customAdjust[k] = clamp(state.currentSens[k] + keyDelta);
+        }
+      }
+
+      return { customAdjust, notes, effectiveDelta };
+    }
+
+    function applyCorrection() {
+      syncLive();
+      const issueText = (state.exactIssue || "").trim();
+
+      if (!selectedFeedback && !issueText) {
+        showToast("Elige una opción o escribe tu problema exacto antes de calibrar");
+        return;
+      }
+      if (!state.currentSens) {
+        state.currentSens = computeBaseSens();
+      }
+
+      const summaryEl = document.getElementById("correctionSummary");
+
+      if (selectedFeedback === "smooth" && !issueText) {
+        pushHistory("Reporte: TOTALMENTE LISA — sensibilidad confirmada sin cambios.");
+        saveState();
+        renderSensPanel();
+        renderHistory();
+        summaryEl.innerHTML = `
+          <div class="notice" style="background:rgba(18,183,106,0.12);border-color:rgba(18,183,106,0.35);color:#a6f4c5;">
+            <strong>¡Excelente! Sensibilidad marcada como totalmente lisa.</strong> Tus valores actuales ya están listos para jugar sin correcciones extras.
+          </div>
+        `;
+        showToast("¡Guardado como sensibilidad lisa!");
+        return;
+      }
+
+      const intensityMap = { leve: 4, moderado: 8, mucho: 14 };
+      const mag = intensityMap[document.getElementById("intensitySelect").value] || 8;
+      const baseDelta = selectedFeedback === "over" ? -mag : (selectedFeedback === "stuck" ? +mag : 0);
+      const scope = document.getElementById("focusScope").value;
+
+      const scopeKeys = {
+        all: ["general", "redDot", "scope2x", "scope4x", "awm"],
+        headshot: ["general", "redDot"],
+        scopes: ["scope2x", "scope4x", "awm"]
+      }[scope] || ["general", "redDot", "scope2x", "scope4x", "awm"];
+
+      const { customAdjust, notes, effectiveDelta } = parseIssueAdjustments(issueText, baseDelta, scopeKeys);
+
+      state.previousSens = { ...state.currentSens };
+      const nextSens = { ...state.currentSens, ...customAdjust };
+      state.currentSens = nextSens;
+
+      const reasonText = selectedFeedback === "over"
+        ? "SE PASABA"
+        : (selectedFeedback === "stuck" ? "SE QUEDABA PEGADA" : "AJUSTE POR PROBLEMA");
+      const signText = effectiveDelta ? `${effectiveDelta > 0 ? "+" : ""}${effectiveDelta}` : "afinado";
+      const issueLabel = issueText ? ` · "${issueText}"` : "";
+      const notesLabel = notes.length ? ` [${notes.join("; ")}]` : "";
+
+      pushHistory(`Corregida (${reasonText}, ${signText})${issueLabel}${notesLabel}: General ${nextSens.general}, Punto Rojo ${nextSens.redDot}, 2x ${nextSens.scope2x}, AWM ${nextSens.awm}`);
+      saveState();
+
+      renderSensPanel();
+      renderHistory();
+
+      summaryEl.innerHTML = `
+        <div class="notice">
+          <strong>Corrección aplicada (${reasonText}, ${signText}):</strong>${issueText ? ` Problema reportado: <em>"${escapeHtml(issueText)}"</em>.` : ""} ${notes.length ? `Detalle: ${escapeHtml(notes.join(" · "))}.` : ""} Revisa la tabla actualizada en el Paso 2.
+        </div>
+      `;
+      showToast("Sensibilidad corregida según tu reporte");
+      goStep(2);
+    }
+
+    /* ÁREA VIP */
+    function unlockVip() {
+      const input = document.getElementById("vipPasswordInput").value.trim();
+      const err = document.getElementById("vipErrorMsg");
+      if (input === VIP_PASS) {
+        state.vipUnlocked = true;
+        saveState();
+        err.style.display = "none";
+        renderVipView();
+        showToast("👑 Bienvenido al Área VIP");
+      } else {
+        err.style.display = "block";
+        showToast("Contraseña incorrecta");
+      }
+    }
+
+    function lockVip() {
+      state.vipUnlocked = false;
+      saveState();
+      document.getElementById("vipPasswordInput").value = "";
+      renderVipView();
+      showToast("Área VIP bloqueada");
+    }
+
+    function switchVipTab(subTab) {
+      state.vipSubTab = subTab;
+      saveState();
+      ["pros", "tips", "sensipro", "hud", "combos", "brevent"].forEach(key => {
+        const tab = document.getElementById(`vipTab-${key}`);
+        const sec = document.getElementById(`vipSec-${key}`);
+        if (tab) tab.classList.toggle("active", key === subTab);
+        if (sec) sec.classList.toggle("active", key === subTab);
+      });
+      // Solo Brevent se puede pre-rellenar; HUD, Combos y Sensi Pro esperan el botón
+      if (subTab === "brevent") { /* espera al botón Generar */ }
+      if (subTab === "hud") {
+        const box = document.getElementById("hudResultBox");
+        if (box) box.style.display = "none";
+        window.__lastHudCode = null;
+        window.__lastHudText = null;
+        if (typeof renderFamousHuds === "function") renderFamousHuds(null);
+      }
+      if (subTab === "combos") {
+        const box = document.getElementById("comboResultBox");
+        if (box) box.style.display = "none";
+        window.__lastComboText = null;
+        if (typeof renderComboCharacters === "function") renderComboCharacters();
+      }
+      if (subTab === "sensipro") {
+        // Prefijar Cubot si el perfil principal ya era resistente
+        const ov = document.getElementById("proDeviceOverride");
+        if (ov && state.devicePreset === "mid_rugged" && ov.value === "auto") {
+          ov.value = "mid_rugged";
+        }
+      }
+    }
+
+    function renderVipView() {
+      const locked = document.getElementById("vipLockedView");
+      const unlocked = document.getElementById("vipUnlockedView");
+      if (state.vipUnlocked) {
+        locked.style.display = "none";
+        unlocked.style.display = "block";
+        renderProPlayers();
+        renderTips();
+        renderImprovementStories();
+        if (typeof renderComboCharacters === "function") renderComboCharacters();
+        // HUD y Combos NO se generan solos: el usuario debe pulsar el botón
+        const hudBox = document.getElementById("hudResultBox");
+        if (hudBox) hudBox.style.display = "none";
+        const comboBox = document.getElementById("comboResultBox");
+        if (comboBox) comboBox.style.display = "none";
+        switchVipTab(state.vipSubTab || "pros");
+      } else {
+        locked.style.display = "block";
+        unlocked.style.display = "none";
+      }
+    }
+
+    function clearProSearch() {
+      const inp = document.getElementById("proSearchInput");
+      if (inp) {
+        inp.value = "";
+        inp.focus();
+      }
+      renderProPlayers();
+    }
+
+    function renderProPlayers() {
+      const grid = document.getElementById("proPlayersGrid");
+      const badge = document.getElementById("proCountBadge");
+      const q = (document.getElementById("proSearchInput")?.value || "").trim().toLowerCase();
+
+      const filtered = PRO_PLAYERS
+        .map((p, idx) => ({ p, idx }))
+        .filter(({ p }) => {
+          if (!q) return true;
+          const hay = `${p.name} ${p.tag} ${p.note} dpi ${p.dpi}`.toLowerCase();
+          return hay.includes(q);
+        });
+
+      if (badge) {
+        badge.textContent = q
+          ? `${filtered.length} de ${PRO_PLAYERS.length} jugadores`
+          : `${PRO_PLAYERS.length} jugadores disponibles`;
+      }
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="notice" style="grid-column:1/-1; border-color:rgba(234,179,8,0.4);">No se encontraron jugadores con "<strong>${escapeHtml(q)}</strong>". Prueba con otro nombre o toca ✕ para ver los 100.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(({ p, idx }) => {
+        const av = proAvatar(p.name);
+        return `
+        <div class="pro-card">
+          <div class="pro-top">
+            <div class="pro-avatar" style="background:${av.bg};color:${av.fg};">${av.letters}</div>
+            <div class="pro-top-text">
+              <div class="pro-header">
+                <span class="pro-name">${escapeHtml(p.name)}</span>
+                <span class="pro-badge">DPI ${p.dpi || "—"}</span>
+              </div>
+              <div class="hint" style="margin-top:4px; color:#fde047;">${escapeHtml(p.tag)}</div>
+              <p class="hint" style="margin-top:6px;">${escapeHtml(p.note)}</p>
+            </div>
+          </div>
+          <div class="pro-vals">
+            <div class="pro-val-pill"><span>General</span><strong>${p.sens.general}</strong></div>
+            <div class="pro-val-pill"><span>P. Rojo</span><strong>${p.sens.redDot}</strong></div>
+            <div class="pro-val-pill"><span>Mira 2x</span><strong>${p.sens.scope2x}</strong></div>
+            <div class="pro-val-pill"><span>Mira 4x</span><strong>${p.sens.scope4x}</strong></div>
+            <div class="pro-val-pill"><span>AWM</span><strong>${p.sens.awm}</strong></div>
+            <div class="pro-val-pill"><span>Cámara</span><strong>${p.sens.freeLook}</strong></div>
+          </div>
+          <button type="button" class="action-btn btn-vip" style="width:100%; padding:10px;" onclick="loadProSens(${idx})">
+            Cargar en mi Tabla
+          </button>
+        </div>`;
+      }).join("");
+    }
+
+    function proAvatar(name) {
+      const palette = [
+        ["#7c2d12", "#fdba74"], ["#1e3a8a", "#93c5fd"], ["#14532d", "#86efac"],
+        ["#4c1d95", "#c4b5fd"], ["#831843", "#f9a8d4"], ["#713f12", "#fde047"],
+        ["#0f766e", "#5eead4"], ["#7f1d1d", "#fca5a5"], ["#1e293b", "#e2e8f0"],
+        ["#3b0764", "#e9d5ff"], ["#064e3b", "#6ee7b7"], ["#9a3412", "#fdba74"]
+      ];
+      let h = 0;
+      const s = String(name || "?");
+      for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+      const [bg, fg] = palette[h % palette.length];
+      const parts = s.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑ0-9 ]/g, " ").trim().split(/\s+/).filter(Boolean);
+      let letters = "?";
+      if (parts.length >= 2) letters = (parts[0][0] + parts[1][0]).toUpperCase();
+      else if (parts.length === 1) letters = parts[0].slice(0, 2).toUpperCase();
+      return { bg, fg, letters };
+    }
+
+    function loadProSens(index) {
+      const pro = PRO_PLAYERS[index];
+      if (!pro) return;
+      state.previousSens = state.currentSens ? { ...state.currentSens } : null;
+      state.currentSens = { ...pro.sens };
+      state.dpi = pro.dpi;
+      document.getElementById("dpiInput").value = pro.dpi;
+      pushHistory(`VIP: Cargada sensibilidad de ${pro.name} (DPI ${pro.dpi || "Sin DPI"})`);
+      saveState();
+      renderSensPanel();
+      goStep(2);
+      showToast(`Sensibilidad VIP de ${pro.name} cargada`);
+    }
+
+    function renderTips() {
+      const grid = document.getElementById("tipsGrid");
+      grid.innerHTML = TIPS_LIST.map(t => `
+        <div class="tip-card">
+          <h3>${escapeHtml(t.title)}</h3>
+          <p>${escapeHtml(t.body)}</p>
+        </div>
+      `).join("");
+    }
+
+    function syncVipInputs() {
+      const draftEl = document.getElementById("userImprovementStoryInput");
+      const probEl = document.getElementById("breventExactProblemInput");
+      if (draftEl) state.improvementDraft = draftEl.value;
+      if (probEl) state.breventCustomProblem = probEl.value;
+      saveState();
+    }
+
+    function saveImprovementStory() {
+      syncVipInputs();
+      const text = (state.improvementDraft || "").trim();
+      if (!text) {
+        showToast("Escribe primero qué quieres mejorar o tu historia");
+        return;
+      }
+      if (!Array.isArray(state.improvementStories)) state.improvementStories = [];
+      const now = new Date();
+      const stamp = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+      state.improvementStories.unshift({ text, stamp });
+      state.improvementStories = state.improvementStories.slice(0, 10);
+      saveState();
+      renderImprovementStories();
+      showToast("Guardado en tu bitácora de mejora");
+    }
+
+    function clearImprovementStoryInput() {
+      const el = document.getElementById("userImprovementStoryInput");
+      if (el) {
+        el.value = "";
+        el.focus();
+      }
+      state.improvementDraft = "";
+      saveState();
+    }
+
+    function renderImprovementStories() {
+      const box = document.getElementById("savedStoriesList");
+      if (!box) return;
+      const list = state.improvementStories || [];
+      if (list.length === 0) {
+        box.innerHTML = `<div class="hint">Aún no has guardado notas. Escribe arriba lo que quieres mejorar y toca <strong>Guardar en mi bitácora</strong>.</div>`;
+        return;
+      }
+      box.innerHTML = list.map((item, idx) => `
+        <div class="story-entry-item">
+          <div class="story-entry-meta">Nota #${list.length - idx} · ${escapeHtml(item.stamp)}</div>
+          <div class="story-entry-text">${escapeHtml(item.text)}</div>
+        </div>
+      `).join("");
+    }
+
+    /* ========== HUD GENERATOR ========== */
+    /* ========== SENSI PRO: auto-detect + calibrate ========== */
+    let lastProSens = null;
+    let lastProDetect = null;
+
+    function guessDeviceFromUA(ua) {
+      const u = (ua || "").toLowerCase();
+      // Cubot / KingKong primero: muchos reportan Android genérico y se confunden con otras marcas
+      if (/cubot|king\s*kong|kingkong|power\s*5|kk\s*power|blackview|doogee|ulefone|oukitel|rugged/.test(u)) {
+        if (/power\s*5|kingkong\s*power|kk\s*power\s*5/.test(u)) {
+          return { name: "Cubot KingKong Power 5", tier: "mid_rugged" };
+        }
+        if (/cubot|kingkong|king\s*kong/.test(u)) {
+          return { name: "Cubot / KingKong (resistente)", tier: "mid_rugged" };
+        }
+        return { name: "Rugged / resistente", tier: "mid_rugged" };
+      }
+      if (/iphone/.test(u)) {
+        if (/iphone\s*1[5-9]|iphone16|iphone17/.test(u)) return { name: "iPhone reciente", tier: "high_end" };
+        if (/iphone\s*1[2-4]/.test(u)) return { name: "iPhone 12–14", tier: "high_end" };
+        return { name: "iPhone", tier: "mid_motorola" };
+      }
+      if (/ipad/.test(u)) return { name: "iPad", tier: "high_end" };
+      if (/samsung|sm-/.test(u)) {
+        if (/sm-s9|sm-s8|sm-s7|ultra|fold|z\s*flip/.test(u)) return { name: "Samsung flagship", tier: "high_end" };
+        if (/a5[0-9]|a3[0-9]|m3[0-9]/.test(u)) return { name: "Samsung gama media", tier: "mid_motorola" };
+        return { name: "Samsung", tier: "mid_motorola" };
+      }
+      if (/xiaomi|redmi|poco|mi\s/.test(u)) {
+        if (/poco\s*f|mi\s*1[0-9]|redmi\s*k|note\s*1[2-9]\s*pro/.test(u)) return { name: "Xiaomi / POCO alto", tier: "high_end" };
+        if (/redmi|poco/.test(u)) return { name: "Xiaomi / Redmi / POCO", tier: "mid_motorola" };
+        return { name: "Xiaomi", tier: "mid_motorola" };
+      }
+      // Solo Motorola si el UA lo dice claro (evitar etiquetar Android genérico como Motorola)
+      if (/\bmotorola\b|\bmoto\s*g\b|\bmoto\s*e\b|\bmoto\s*edge\b/.test(u)) {
+        return { name: "Motorola", tier: "mid_motorola" };
+      }
+      if (/huawei|honor/.test(u)) return { name: "Huawei / Honor", tier: "mid_motorola" };
+      if (/oppo|realme|oneplus|vivo|iqoo/.test(u)) {
+        if (/oneplus|iqoo|gt\s/.test(u)) return { name: "OPPO / OnePlus / iQOO", tier: "high_end" };
+        return { name: "OPPO / Realme / vivo", tier: "mid_motorola" };
+      }
+      if (/android/.test(u)) return { name: "Android (marca no clara en el navegador)", tier: "mid_motorola" };
+      return { name: "Dispositivo desconocido", tier: "mid_motorola" };
+    }
+
+    function estimateDpiFromScreen(sw, sh, dpr) {
+      // Heurística: no es el DPI real del sistema, pero sirve para calibrar FF
+      // Pantallas densas (dpr alto + resolución alta) → DPI efectivo más alto → sensi un poco más baja
+      const long = Math.max(sw, sh);
+      const short = Math.min(sw, sh);
+      let est = Math.round(160 * dpr);
+      if (long >= 2400 && dpr >= 2.5) est = Math.round(420 + dpr * 80);
+      else if (long >= 2000 && dpr >= 2) est = Math.round(360 + dpr * 70);
+      else if (long >= 1600) est = Math.round(300 + dpr * 60);
+      else if (long >= 1280) est = Math.round(260 + dpr * 50);
+      else est = Math.round(220 + dpr * 40);
+      // Tablets / pantallas anchas
+      if (short >= 800 && long / short < 1.7) est = Math.round(est * 0.85);
+      return Math.max(0, Math.min(900, est));
+    }
+
+    function detectDeviceAndCalibrate() {
+      const role = document.getElementById("proRoleSelect")?.value || "pvp";
+      const priority = document.getElementById("proPrioritySelect")?.value || "equilibrado";
+      const deviceOverride = document.getElementById("proDeviceOverride")?.value || "auto";
+      const dpiOverrideRaw = document.getElementById("proDpiOverride")?.value;
+      const dpiOverride = dpiOverrideRaw === "" || dpiOverrideRaw == null ? null : Math.max(0, Number(dpiOverrideRaw) || 0);
+
+      const sw = window.screen?.width || window.innerWidth || 0;
+      const sh = window.screen?.height || window.innerHeight || 0;
+      const dpr = window.devicePixelRatio || 1;
+      const cssW = window.innerWidth || sw;
+      const cssH = window.innerHeight || sh;
+      const physW = Math.round(sw * dpr);
+      const physH = Math.round(sh * dpr);
+      const ua = navigator.userAgent || "";
+      const platform = navigator.platform || "";
+      const touch = navigator.maxTouchPoints || 0;
+      const mem = navigator.deviceMemory || null;
+      const cores = navigator.hardwareConcurrency || null;
+
+      let guessed = guessDeviceFromUA(ua);
+      // Override manual del usuario (prioridad absoluta sobre el UA)
+      if (deviceOverride === "mid_rugged") {
+        guessed = { name: "Cubot KingKong Power 5 / resistente", tier: "mid_rugged" };
+      } else if (deviceOverride === "mid_motorola") {
+        guessed = { name: "Motorola / gama media (manual)", tier: "mid_motorola" };
+      } else if (deviceOverride === "low_end") {
+        guessed = { name: "Gama baja (manual)", tier: "low_end" };
+      } else if (deviceOverride === "high_end") {
+        guessed = { name: "Gama alta (manual)", tier: "high_end" };
+      } else if (deviceOverride === "custom") {
+        guessed = { name: guessed.name + " (ajustes genéricos)", tier: "custom" };
+      }
+
+      const estDpi = estimateDpiFromScreen(physW || sw, physH || sh, dpr);
+      const dpi = dpiOverride != null ? dpiOverride : estDpi;
+
+      // Clasificar tier por resolución + dpr + guess (no pisar override manual de Cubot/rugged)
+      let tier = guessed.tier;
+      const longPhys = Math.max(physW, physH);
+      const manualTier = deviceOverride !== "auto" && deviceOverride !== "custom";
+      if (!manualTier) {
+        if (tier === "mid_rugged") {
+          // mantener rugged aunque la resolución sea alta
+          tier = "mid_rugged";
+        } else if (longPhys >= 2400 && dpr >= 2.5) {
+          tier = "high_end";
+        } else if (longPhys <= 1280 || dpr < 1.5) {
+          tier = "low_end";
+        } else if (longPhys >= 2000 && tier !== "high_end") {
+          tier = "mid_motorola";
+        }
+      }
+
+      // Calcular sensi como el calibrador principal
+      const base = ROLE_BASE[role] || ROLE_BASE.pvp;
+      const dev = DEVICE_OFFSET[tier] || DEVICE_OFFSET.mid_motorola;
+      let dpiAdj = 0;
+      if (dpi > 0) {
+        dpiAdj = Math.round((440 - dpi) / 45);
+        dpiAdj = Math.max(-28, Math.min(22, dpiAdj));
+      }
+      // VIP: densidades + prioridad de arma/habilidad (superior al calibrador normal)
+      const denseBoost = dpr >= 3 ? -3 : (dpr >= 2.5 ? -2 : 0);
+      const VIP_PRIO = {
+        equilibrado: { general: +2, redDot: +2, scope2x: +1, scope4x: +1, awm: 0, freeLook: +1 },
+        escopeta:    { general: +6, redDot: +10, scope2x: +2, scope4x: -2, awm: -4, freeLook: +4 },
+        smg:         { general: +5, redDot: +8,  scope2x: +5, scope4x: +1, awm: -2, freeLook: +3 },
+        rifle:       { general: +3, redDot: +4,  scope2x: +7, scope4x: +5, awm: +2, freeLook: +1 },
+        franco:      { general: -2, redDot: 0,   scope2x: +3, scope4x: +8, awm: +10, freeLook: -2 },
+        movilidad:   { general: +8, redDot: +4,  scope2x: +2, scope4x: 0,  awm: -2, freeLook: +8 },
+        precision:   { general: 0,  redDot: +6,  scope2x: +5, scope4x: +6, awm: +7, freeLook: -1 },
+        skills:      { general: +5, redDot: +5,  scope2x: +3, scope4x: +2, awm: 0,  freeLook: +5 },
+        cura:        { general: +2, redDot: +2,  scope2x: +1, scope4x: +1, awm: 0,  freeLook: +3 }
+      };
+      const prioOff = VIP_PRIO[priority] || VIP_PRIO.equilibrado;
+      // Boost VIP global vs calibrador normal (+3 base de afinado)
+      const vipEdge = 3;
+
+      const sens = {};
+      for (const item of SENS_KEYS) {
+        const k = item.key;
+        const awmFactor = k === "awm" ? 0.65 : 1;
+        const dense = (k === "awm" || k === "scope4x") ? denseBoost : Math.round(denseBoost * 0.5);
+        const p = prioOff[k] || 0;
+        sens[k] = clamp(base[k] + (dev[k] || 0) + Math.round(dpiAdj * awmFactor) + dense + p + vipEdge);
+      }
+
+      const tierLabel = DEVICE_OFFSET[tier]?.label || tier;
+      lastProDetect = {
+        name: guessed.name,
+        tier,
+        tierLabel,
+        source: deviceOverride === "auto" ? "auto (navegador)" : "manual (tú elegiste el celular)",
+        sw, sh, dpr, cssW, cssH, physW, physH,
+        dpi, dpiSource: dpiOverride != null ? "manual" : "estimado",
+        ua, platform, touch, mem, cores, role, priority
+      };
+      lastProSens = sens;
+
+      // UI detección
+      const card = document.getElementById("proDetectCard");
+      const grid = document.getElementById("proDetectGrid");
+      const status = document.getElementById("proDetectStatus");
+      if (card && grid) {
+        card.style.display = "block";
+        if (status) status.textContent = deviceOverride === "auto" ? "Auto" : "Manual";
+        grid.innerHTML = [
+          ["Celular", lastProDetect.name],
+          ["Perfil táctil", lastProDetect.tierLabel],
+          ["Fuente", lastProDetect.source],
+          ["Resolución", `${sw} × ${sh}`],
+          ["Píxeles físicos", `${physW} × ${physH}`],
+          ["Densidad (DPR)", String(dpr)],
+          ["DPI usado", `${dpi}${dpiOverride != null ? " (manual)" : " (auto)"}`],
+          ["Toques máx.", String(touch || "—")],
+          ["RAM approx.", mem ? `${mem} GB` : "—"],
+          ["Rol", role.toUpperCase()]
+        ].map(([k, v]) => `<div class="detect-pill"><span>${escapeHtml(k)}</span><strong>${escapeHtml(String(v))}</strong></div>`).join("");
+      }
+
+      // UI sensi
+      const box = document.getElementById("proSensResult");
+      if (box) {
+        box.style.display = "block";
+        const rows = SENS_KEYS.map(item => {
+          const val = sens[item.key];
+          const pct = Math.round((val / 200) * 100);
+          return `
+            <div class="sens-item">
+              <div>
+                <div class="sens-name">${item.label}</div>
+                <div class="sens-sub">${item.sub}</div>
+              </div>
+              <div class="bar-wrap"><div class="bar-fill" style="width:${pct}%;background:var(--vip)"></div></div>
+              <div class="sens-val-box"><span class="sens-val">${val}</span></div>
+            </div>`;
+        }).join("");
+        const prioLabels = {
+            equilibrado: "Equilibrado", escopeta: "Escopeta/close", smg: "SMG", rifle: "Rifle",
+            franco: "Franco/AWM", movilidad: "Movilidad+gloo", precision: "Precisión", skills: "Skills", cura: "Cura"
+          };
+          const prioLabel = prioLabels[priority] || priority;
+          box.innerHTML = `
+          <h3>Sensibilidad Pro VIP · ${escapeHtml(role.toUpperCase())} · ${escapeHtml(prioLabel)}</h3>
+          <p class="hint" style="margin-bottom:10px;">Nivel VIP superior al calibrador normal · ${escapeHtml(lastProDetect.name)} · DPI ${dpiOverride != null ? "manual" : "estimado"} · prioridad <strong style="color:#fde047;">${escapeHtml(prioLabel)}</strong></p>
+          <div class="sens-list">${rows}</div>
+          <div class="notice" style="border-color:rgba(234,179,8,0.45);">
+            <strong style="color:#fde047;">Nota:</strong> el navegador no puede leer el DPI exacto de Android/iOS. Si juegas con DPI modificado en el sistema, escríbelo arriba y vuelve a pulsar Detectar para afinar.
+          </div>
+        `;
+      }
+
+      showToast("Dispositivo detectado · sensibilidad Pro lista");
+    }
+
+    function applyProSensToMain() {
+      if (!lastProSens) {
+        showToast("Primero pulsa Detectar mi dispositivo");
+        return;
+      }
+      state.previousSens = state.currentSens ? { ...state.currentSens } : null;
+      state.currentSens = { ...lastProSens };
+      state.role = document.getElementById("proRoleSelect")?.value || state.role;
+      if (lastProDetect) {
+        state.dpi = lastProDetect.dpi || 0;
+        state.devicePreset = lastProDetect.tier || state.devicePreset;
+        const dpiEl = document.getElementById("dpiInput");
+        if (dpiEl) dpiEl.value = state.dpi;
+        const presetEl = document.getElementById("devicePreset");
+        if (presetEl && DEVICE_OFFSET[state.devicePreset]) presetEl.value = state.devicePreset;
+        selectRole(state.role);
+      }
+      pushHistory(`VIP Sensi Pro: ${lastProDetect?.name || "dispositivo"} · DPI ${state.dpi} · ${state.role}`);
+      saveState();
+      renderSensPanel();
+      goStep(2);
+      showToast("Sensibilidad Pro cargada en tu tabla");
+    }
+
+    function copyProSensText() {
+      if (!lastProSens) {
+        showToast("Primero pulsa Detectar mi dispositivo");
+        return;
+      }
+      const s = lastProSens;
+      const d = lastProDetect;
+      const txt = [
+        `Sensibilidad Pro Free Fire (${(d?.role || "pvp").toUpperCase()})`,
+        `Dispositivo: ${d?.name || "—"} · ${d?.tierLabel || ""}`,
+        `Resolución: ${d?.sw || "?"}×${d?.sh || "?"} · DPR ${d?.dpr || "?"} · DPI ${d?.dpi || 0}`,
+        `• General: ${s.general}`,
+        `• Punto Rojo: ${s.redDot}`,
+        `• Mira 2x: ${s.scope2x}`,
+        `• Mira 4x: ${s.scope4x}`,
+        `• Mira Francotirador (AWM): ${s.awm}`,
+        `• Mirar Alrededor: ${s.freeLook}`
+      ].join("\n");
+      copyTextUniversal(txt, "Sensibilidad Pro copiada");
+    }
+
+    /* Biblioteca de códigos HUD reales compartidos por la comunidad (formato oficial #FFHUD...) */
+    /* Hasta 5 códigos reales por cantidad de dedos (comunidad). Se rotan al generar. */
+    const HUD_CODE_POOLS = {
+      "2": [
+        { code: "#FFHUDT6O3jDTj2NZPo7eM", label: "2 dedos · Balanceado popular" },
+        { code: "#FFHUDT603jiMfWfVPo7e0", label: "2 dedos · Agresivo / headshot drag" },
+        { code: "#FFHUDT6O3jr1C60xPo7eO", label: "2 dedos · Rush / levantamiento alto" },
+        { code: "#FFHUDT6O3jAfOU1JPo7eO", label: "2 dedos · Pantalla chica / estable" },
+        { code: "#FFHUDT6O3j8fkQ4FPo7eO", label: "2 dedos · Control y miras" }
+      ],
+      "3": [
+        { code: "#FFHUDT6O3jEmm9vhPo7eP", label: "3 dedos · Ranked / más usado" },
+        { code: "#FFHUDT6O3jjyDc1RPo7eO", label: "3 dedos · Rusher salto+disparo" },
+        { code: "#FFHUDT6O3j5MO8u9Po7eO", label: "3 dedos · Fácil desde 2 dedos" },
+        { code: "#FFHUDT6O3jlm5zV9Po7eN", label: "3 dedos · Utilidad / gloo" },
+        { code: "#FFHUDT6O3jRoP1WVPo7eN", label: "3 dedos · Control media-larga" }
+      ],
+      "4": [
+        { code: "#FFHUDT6O3jjGFRltPo7eO", label: "4 dedos · Claw pro / APS" },
+        { code: "#FFHUDT6O3j4OudPJPo7eO", label: "4 dedos · Rush agresivo" },
+        { code: "#FFHUDT6O3jo9PUcZPo7eO", label: "4 dedos · Gloo wall fighter" },
+        { code: "#FFHUDT6O3jHo5vXRPo7eP", label: "4 dedos · Ranked / tablet" },
+        { code: "#FFHUDT6O3jDdnzOhPo7eM", label: "4 dedos · Layout popular" }
+      ],
+      "5": [
+        { code: "#FFHUDT6O3jDdnzOhPo7eM", label: "5 dedos · Full claw base" },
+        { code: "#FFHUDT6O3jvwqGElPo7eO", label: "5 dedos · Tablet / muchos botones" },
+        { code: "#FFHUDT6O3jjGFRltPo7eO", label: "5 dedos · Claw extendido A" },
+        { code: "#FFHUDT6O3j4OudPJPo7eO", label: "5 dedos · Claw extendido B" },
+        { code: "#FFHUDT6O3jo9PUcZPo7eO", label: "5 dedos · Gloo + skills" }
+      ]
+    };
+
+    // Extras por estilo (también del mismo número de dedos)
+    const HUD_STYLE_EXTRAS = {
+      "2": {
+        pvp: ["#FFHUDT6O3j9KjCrdPo7eM", "#FFHUDT6O3jqnzrytPo7eO"],
+        rusher: ["#FFHUDT6O3jkMAzXRPo7eO", "#FFHUDT6O3jr1C60xPo7eO"],
+        soporte: ["#FFHUDT6O3jAfOU1JPo7eO", "#FFHUDT6O3jDTj2NZPo7eM"],
+        franco: ["#FFHUDT6O3j8fkQ4FPo7eO", "#FFHUDT6O3jkMAzXRPo7eO"],
+        hibrido: ["#FFHUDT6O3j9KjCrdPo7eM", "#FFHUDT6O3jDTj2NZPo7eM"]
+      },
+      "3": {
+        pvp: ["#FFHUDT6O3jAjYOBZPo7eO", "#FFHUDT6O3j8SCTkxPo7eM"],
+        rusher: ["#FFHUDT6O3jjyDc1RPo7eO", "#FFHUDT6O3j5MO8u9Po7eO"],
+        soporte: ["#FFHUDT6O3jlm5zV9Po7eN", "#FFHUDT6O3jEmm9vhPo7eP"],
+        franco: ["#FFHUDT6O3jRoP1WVPo7eN", "#FFHUDT6O3jJC0UvFPo7eO"],
+        hibrido: ["#FFHUDT6O3j8SCTkxPo7eM", "#FFHUDT6O3jEmm9vhPo7eP"]
+      },
+      "4": {
+        pvp: ["#FFHUDT6O3jvwqGElPo7eO", "#FFHUDT6O3j4OudPJPo7eO"],
+        rusher: ["#FFHUDT6O3jo9PUcZPo7eO", "#FFHUDT6O3jq51icpPo7eP"],
+        soporte: ["#FFHUDT6O3jHo5vXRPo7eP", "#FFHUDT6O3jjGFRltPo7eO"],
+        franco: ["#FFHUDT6O3jDdnzOhPo7eM", "#FFHUDT6O3j5o0R+BPo7eP"],
+        hibrido: ["#FFHUDT6O3jvwqGElPo7eO", "#FFHUDT6O3jjGFRltPo7eO"]
+      }
+    };
+
+
+    /* HUDs asociados a jugadores/streamers conocidos (códigos de comunidad; dedos indicados) */
+    const FAMOUS_PLAYER_HUDS = [
+      { player: "Nobru", fingers: 3, style: "Rush / BR", code: "#FFHUDT6O3jEmm9vhPo7eP", note: "Estilo agresivo ranked; índice en disparo." },
+      { player: "Apelapato", fingers: 4, style: "Claw / Gloo", code: "#FFHUDT6O3jjGFRltPo7eO", note: "Claw para gloo + disparo al mismo tiempo." },
+      { player: "White444", fingers: 2, style: "PvP / One-tap", code: "#FFHUDT603jiMfWfVPo7e0", note: "2 dedos, disparo grande y levantamiento en J." },
+      { player: "B2K", fingers: 3, style: "Franco + Rush", code: "#FFHUDT6O3jRoP1WVPo7eN", note: "Miras largas + pelea media." },
+      { player: "L Gan", fingers: 2, style: "Precisión", code: "#FFHUDT6O3j8fkQ4FPo7eO", note: "Control de mira con 2 pulgares." },
+      { player: "Hermanos Gamer", fingers: 2, style: "Escopeta / PvP", code: "#FFHUDT6O3jDTj2NZPo7eM", note: "Layout simple y estable 2 dedos." },
+      { player: "Ergan", fingers: 3, style: "Ranked / entry", code: "#FFHUDT6O3jjyDc1RPo7eO", note: "3 dedos estilo entry; salto+disparo listos." },
+      { player: "Ergan", fingers: 4, style: "Claw agresivo", code: "#FFHUDT6O3j4OudPJPo7eO", note: "Variante claw 4 dedos para el mismo estilo." },
+      { player: "Cerol", fingers: 3, style: "BR / contenido", code: "#FFHUDT6O3j5MO8u9Po7eO", note: "Fácil de adaptar desde 2 a 3 dedos." },
+      { player: "LOUD / Flow", fingers: 4, style: "Pro claw", code: "#FFHUDT6O3jo9PUcZPo7eO", note: "4 dedos gloo-fighter." },
+      { player: "H2", fingers: 3, style: "Competitivo", code: "#FFHUDT6O3jlm5zV9Po7eN", note: "Utilidad y gloo a mano." },
+      { player: "Reneboy", fingers: 2, style: "Clásico 2 dedos", code: "#FFHUDT6O3jr1C60xPo7eO", note: "Rush con levantamiento alto en 2 dedos." },
+      { player: "Skiller", fingers: 4, style: "Claw ranked", code: "#FFHUDT6O3jHo5vXRPo7eP", note: "Claw para ranked / tablet." },
+      { player: "Claw Pro 5 dedos", fingers: 5, style: "5 dedos full claw", code: "#FFHUDT6O3jDdnzOhPo7eM", note: "Layout tipo 5 puntos de contacto (muy avanzado)." },
+      { player: "Tablet 5 puntos", fingers: 5, style: "Tablet / iPad", code: "#FFHUDT6O3jvwqGElPo7eO", note: "Más botones al alcance; pensado para pantallas grandes." }
+    ];
+
+    function renderFamousHuds(filterFingers) {
+      const host = document.getElementById("famousHudGrid");
+      if (!host) return;
+      const list = FAMOUS_PLAYER_HUDS.filter(h => !filterFingers || String(h.fingers) === String(filterFingers));
+      if (!list.length) {
+        host.innerHTML = `<div class="notice">No hay HUDs famosos para ese filtro de dedos.</div>`;
+        return;
+      }
+      host.innerHTML = list.map((h, i) => `
+        <div class="famous-hud-card">
+          <h4>${escapeHtml(h.player)}</h4>
+          <div class="famous-hud-meta">
+            <span class="finger-pill">${h.fingers} dedos</span>
+            <span>${escapeHtml(h.style)}</span>
+          </div>
+          <p class="hint" style="margin:0 0 8px;">${escapeHtml(h.note)}</p>
+          <div class="code-box" style="font-size:0.82rem;padding:8px;">${escapeHtml(h.code)}</div>
+          <div class="btn-row" style="margin-top:8px;">
+            <button type="button" class="action-btn btn-vip" style="padding:8px 12px;font-size:0.8rem;" onclick="useFamousHud(${i}, ${filterFingers ? "'" + filterFingers + "'" : "null"})">Usar este HUD</button>
+            <button type="button" class="action-btn btn-secondary" style="padding:8px 12px;font-size:0.8rem;" onclick="copyTextUniversal('${h.code.replace(/'/g, "\\'")}', 'Código de ${h.player.replace(/'/g, "")} copiado')">Copiar</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function useFamousHud(index, filterFingers) {
+      const list = FAMOUS_PLAYER_HUDS.filter(h => !filterFingers || String(h.fingers) === String(filterFingers));
+      const h = list[index] || FAMOUS_PLAYER_HUDS[index];
+      if (!h) return;
+      window.__lastHudCode = h.code;
+      // Prefijar select de dedos
+      const fingersEl = document.getElementById("hudFingersSelect");
+      if (fingersEl) {
+        const v = String(h.fingers);
+        // Añadir opción 5 si hace falta
+        if (v === "5" && !Array.from(fingersEl.options).some(o => o.value === "5")) {
+          const opt = document.createElement("option");
+          opt.value = "5";
+          opt.textContent = "5 dedos / Full claw";
+          fingersEl.appendChild(opt);
+        }
+        if (["2","3","4","5"].includes(v)) fingersEl.value = v;
+      }
+      const box = document.getElementById("hudResultBox");
+      if (box) {
+        box.style.display = "block";
+        box.innerHTML = `
+          <h3>HUD de ${escapeHtml(h.player)} · ${h.fingers} dedos</h3>
+          <p class="hint">${escapeHtml(h.style)} — ${escapeHtml(h.note)}</p>
+          <div class="code-box" id="hudCodeBox" style="font-size:1.05rem;user-select:all;">${escapeHtml(h.code)}</div>
+          <div class="cmd-actions-bar" style="margin-top:10px;">
+            <span class="cmd-tag-pill">${h.fingers} dedos · ${escapeHtml(h.player)}</span>
+            <button type="button" class="action-btn btn-vip" onclick="copyHudCodeOnly()">Copiar código HUD</button>
+          </div>
+          <div class="notice" style="margin-top:12px;border-color:rgba(234,179,8,0.45);">
+            <strong style="color:#fde047;">Importar:</strong> Free Fire → Ajustes → HUD personalizado → Usar código → pegar → Aplicar.
+          </div>
+          ${typeof hudPreviewHtml === "function" ? hudPreviewHtml(String(Math.min(h.fingers, 4)), "grande") : ""}
+        `;
+      }
+      showToast(`HUD de ${h.player} (${h.fingers} dedos) listo`);
+    }
+
+
+    let lastHudOptions = [];
+    let lastHudIndex = 0;
+    let hudRotateCursor = { "2": 0, "3": 0, "4": 0, "5": 0 };
+
+    function buildHudOptions(fingers, role, priority) {
+      const key = String(fingers);
+      const pool = (HUD_CODE_POOLS[key] || HUD_CODE_POOLS["2"]).map(x => ({ ...x, fingers: key }));
+      const extras = [];
+      const styleMap = HUD_STYLE_EXTRAS[key] || {};
+      const extraCodes = [
+        ...(styleMap[role] || []),
+        ...(priority && priority !== "equilibrado" ? (styleMap[priority] || []) : [])
+      ];
+      const seen = new Set(pool.map(p => p.code));
+      for (const code of extraCodes) {
+        if (!seen.has(code)) {
+          seen.add(code);
+          extras.push({ code, label: `${key} dedos · extra ${role || priority}`, fingers: key });
+        }
+      }
+      // Mezclar: rotar el pool para no repetir siempre el mismo primero
+      const cursor = hudRotateCursor[key] || 0;
+      const rotated = pool.slice(cursor).concat(pool.slice(0, cursor));
+      hudRotateCursor[key] = (cursor + 1) % pool.length;
+
+      const combined = [];
+      const seen2 = new Set();
+      for (const item of [...rotated, ...extras]) {
+        if (seen2.has(item.code)) continue;
+        seen2.add(item.code);
+        combined.push(item);
+        if (combined.length >= 5) break;
+      }
+      // Rellenar hasta 5 con el resto del pool si hace falta
+      for (const item of pool) {
+        if (combined.length >= 5) break;
+        if (seen2.has(item.code)) continue;
+        seen2.add(item.code);
+        combined.push(item);
+      }
+      return combined;
+    }
+
+    function hudPreviewHtml(fingers, fireSize) {
+      // Mock visual del layout (no es captura del juego; es guía de posiciones)
+      const fire = fireSize === "grande" ? 22 : (fireSize === "medio" ? 18 : 14);
+      if (fingers === "2") {
+        return `
+          <div class="hud-phone" aria-label="Vista previa HUD 2 dedos">
+            <div class="hud-phone-notch"></div>
+            <div class="hud-btn" style="left:8%;bottom:18%;width:16%;height:10%;">JOY</div>
+            <div class="hud-btn" style="left:10%;bottom:32%;width:14%;height:9%;">GLOO</div>
+            <div class="hud-btn" style="left:8%;bottom:44%;width:12%;height:8%;">CROUCH</div>
+            <div class="hud-btn" style="right:8%;bottom:16%;width:${fire}%;height:${Math.round(fire*0.7)}%;background:rgba(239,68,68,0.25);border-color:#ef4444;color:#fecaca;">FIRE</div>
+            <div class="hud-btn" style="right:12%;bottom:38%;width:12%;height:8%;">AIM</div>
+            <div class="hud-btn" style="right:10%;top:22%;width:12%;height:8%;">SKILL</div>
+            <div class="hud-btn" style="right:28%;bottom:20%;width:11%;height:7%;">JUMP</div>
+          </div>
+          <p class="hint" style="text-align:center;">Vista guía 2 dedos: disparo grande abajo-derecha, gloo a la izquierda. No es captura del juego.</p>`;
+      }
+      if (fingers === "3") {
+        return `
+          <div class="hud-phone" aria-label="Vista previa HUD 3 dedos">
+            <div class="hud-phone-notch"></div>
+            <div class="hud-btn" style="left:8%;bottom:18%;width:15%;height:9%;">JOY</div>
+            <div class="hud-btn" style="left:8%;top:18%;width:14%;height:9%;background:rgba(239,68,68,0.25);border-color:#ef4444;color:#fecaca;">FIRE</div>
+            <div class="hud-btn" style="left:10%;top:32%;width:12%;height:8%;">GLOO</div>
+            <div class="hud-btn" style="right:8%;bottom:18%;width:${Math.max(14,fire-4)}%;height:12%;">LOOK</div>
+            <div class="hud-btn" style="right:10%;bottom:36%;width:12%;height:8%;">AIM</div>
+            <div class="hud-btn" style="right:10%;top:20%;width:12%;height:8%;">SKILL</div>
+            <div class="hud-btn" style="right:28%;bottom:22%;width:11%;height:7%;">JUMP</div>
+            <div class="hud-btn" style="right:26%;bottom:34%;width:11%;height:7%;">CROUCH</div>
+          </div>
+          <p class="hint" style="text-align:center;">Vista guía 3 dedos: índice izquierdo en FIRE arriba-izq; pulgar derecho mira/apunta.</p>`;
+      }
+      return `
+        <div class="hud-phone" aria-label="Vista previa HUD 4 dedos claw">
+          <div class="hud-phone-notch"></div>
+          <div class="hud-btn" style="left:8%;bottom:16%;width:14%;height:9%;">JOY</div>
+          <div class="hud-btn" style="left:8%;top:16%;width:13%;height:8%;">JUMP</div>
+          <div class="hud-btn" style="left:10%;top:28%;width:13%;height:8%;background:rgba(56,189,248,0.2);border-color:#38bdf8;color:#bae6fd;">GLOO</div>
+          <div class="hud-btn" style="right:8%;top:16%;width:14%;height:9%;background:rgba(239,68,68,0.25);border-color:#ef4444;color:#fecaca;">FIRE</div>
+          <div class="hud-btn" style="right:10%;top:30%;width:12%;height:8%;">AIM</div>
+          <div class="hud-btn" style="right:8%;bottom:18%;width:15%;height:10%;">LOOK</div>
+          <div class="hud-btn" style="right:28%;bottom:22%;width:11%;height:7%;">CROUCH</div>
+          <div class="hud-btn" style="left:28%;top:18%;width:11%;height:7%;">SKILL</div>
+        </div>
+        <p class="hint" style="text-align:center;">Vista guía 4 dedos (claw): índices en esquinas superiores (FIRE / GLOO / JUMP); centro libre.</p>`;
+    }
+
+    function selectHudOption(index) {
+      if (!lastHudOptions.length) return;
+      lastHudIndex = Math.max(0, Math.min(index, lastHudOptions.length - 1));
+      const picked = lastHudOptions[lastHudIndex];
+      window.__lastHudCode = picked.code;
+      const codeBox = document.getElementById("hudCodeBox");
+      if (codeBox) codeBox.textContent = picked.code;
+      document.querySelectorAll(".hud-alt-item").forEach((el, i) => {
+        el.classList.toggle("active", i === lastHudIndex);
+      });
+      const labelEl = document.getElementById("hudActiveLabel");
+      if (labelEl) labelEl.textContent = picked.label;
+      showToast("Código HUD seleccionado: opción " + (lastHudIndex + 1));
+    }
+
+    function generateHudLayout() {
+      const fingersEl = document.getElementById("hudFingersSelect");
+      const roleEl = document.getElementById("hudRoleSelect");
+      const prioEl = document.getElementById("hudPrioritySelect");
+      const fireEl = document.getElementById("hudFireSizeSelect");
+      const extraEl = document.getElementById("hudExtraInput");
+      const box = document.getElementById("hudResultBox");
+      if (!fingersEl || !box) return;
+
+      const fingers = fingersEl.value;
+      const role = roleEl.value;
+      const priority = prioEl.value;
+      const fireSize = fireEl.value;
+      const extra = (extraEl?.value || "").trim().toLowerCase();
+
+      const fireLabel = fireSize === "grande" ? "Grande (≈48%)" : (fireSize === "medio" ? "Medio (≈38%)" : "Compacto (≈32%)");
+      const fingerLabel = fingers === "2" ? "2 dedos (pulgares)" : (fingers === "3" ? "3 dedos" : (fingers === "5" ? "5 dedos / Full claw" : "4 dedos / Claw"));
+
+      const options = buildHudOptions(fingers, role, priority);
+      lastHudOptions = options;
+      lastHudIndex = 0;
+      const picked = options[0];
+      const hudCode = picked.code;
+      window.__lastHudCode = hudCode;
+
+      let tips = [];
+      if (fingers === "2") tips.push("2 dedos: disparo grande abajo-derecha y espacio arriba para levantar mira en J.");
+      if (fingers === "3") tips.push("3 dedos: separa FIRE (índice) de la mira (pulgar derecho).");
+      if (fingers === "4") tips.push("4 dedos claw: índices en esquinas; deja el centro limpio.");
+      if (role === "rusher" || role === "pvp") tips.push("Estilo agresivo: gloo y disparo a un toque.");
+      if (role === "franco") tips.push("Franco: AIM cerca del FIRE para quick-scope.");
+      if (/gloo|pared/.test(extra)) tips.push("Pediste gloo fácil: prioriza la opción con gloo al alcance del movimiento.");
+
+      const altsHtml = options.map((o, i) => `
+        <button type="button" class="hud-alt-item${i === 0 ? " active" : ""}" onclick="selectHudOption(${i})">
+          <strong style="color:#fde047;">Opción ${i + 1}</strong> · ${escapeHtml(o.label)}
+          <code>${escapeHtml(o.code)}</code>
+        </button>
+      `).join("");
+
+      const title = `Tu HUD · ${fingerLabel.toUpperCase()} · ${role.toUpperCase()}`;
+      box.style.display = "block";
+      box.innerHTML = `
+        <h3>${escapeHtml(title)}</h3>
+        <p class="hint" style="margin-bottom:6px;">Cada vez que generas, rota entre hasta <strong>5 códigos de ${escapeHtml(fingerLabel)}</strong>. Toca una opción para elegirla.</p>
+        <p class="hint" id="hudActiveLabel" style="color:#fde047;font-weight:700;">${escapeHtml(picked.label)}</p>
+        <div class="code-box" id="hudCodeBox" style="font-size:1.05rem; letter-spacing:0.02em; user-select:all;">${escapeHtml(hudCode)}</div>
+        <div class="cmd-actions-bar" style="margin-top:10px;">
+          <span class="cmd-tag-pill">${escapeHtml(fingerLabel)} · ${options.length} códigos</span>
+          <button type="button" class="action-btn btn-vip" onclick="copyHudCodeOnly()">Copiar código HUD</button>
+        </div>
+        <div class="hud-alt-list">${altsHtml}</div>
+        <div class="notice" style="margin-top:4px; border-color:rgba(234,179,8,0.45);">
+          <strong style="color:#fde047;">Cómo importarlo:</strong>
+          Free Fire → ⚙️ Ajustes → Controles / HUD personalizado → Usar código → pegar → Aplicar.
+          Si pregunta por sensibilidad, elige <em>no sincronizar</em> si ya tienes la del calibrador.
+        </div>
+        <p style="margin-top:14px;color:#fde047;font-weight:800;">Cómo se ve el layout (${escapeHtml(fingerLabel)})</p>
+        ${hudPreviewHtml(fingers, fireSize)}
+        ${tips.length ? `<ul class="hud-layout-list" style="margin-top:10px;">${tips.map(t => `<li>${escapeHtml(t)}</li>`).join("")}</ul>` : ""}
+        <p class="hint">Tamaño de disparo sugerido: ${escapeHtml(fireLabel)}. Tras importar, mueve 1–2 botones si tu pantalla es distinta.</p>
+      `;
+
+      window.__lastHudText = [
+        title,
+        ...options.map((o, i) => `Opción ${i + 1}: ${o.code} (${o.label})`),
+        `Activo: ${hudCode}`,
+        ...tips
+      ].join("\n");
+
+      showToast(`HUD ${fingerLabel}: ${options.length} códigos listos`);
+    }
+
+    function copyHudCodeOnly() {
+      if (!window.__lastHudCode) generateHudLayout();
+      if (window.__lastHudCode) {
+        copyTextUniversal(window.__lastHudCode, "Código HUD copiado — pégalo en Free Fire");
+      }
+    }
+
+    function copyHudLayout() {
+      if (!window.__lastHudCode) generateHudLayout();
+      if (window.__lastHudCode) {
+        copyTextUniversal(window.__lastHudCode, "Código HUD copiado — pégalo en Free Fire");
+      }
+    }
+
+    /* ========== SKILL COMBO GENERATOR ========== */
+    /* ===== Combo perfecto Free Fire: 1 ACTIVA + 3 PASIVAS + mascota + objeto =====
+       Regla del juego: NO se pueden equipar 2 habilidades activas a la vez.
+       Activas (botón manual): Tatsuya, Alok, Chrono, K, Dimitri, Skyler, Wukong, Xayne, Steffie, Orion…
+       Pasivas (solas): Kelly, Hayato, Jota, Moco, Shani, Dasha, Miguel, Ford, Olivia, Wolfrahh, Joseph…
+    */
+    const FF_ACTIVES = {
+      tatsuya: { name: "Tatsuya", emoji: "🏎️", skill: "Rebel Rush / Aceleración", desc: "Acelera al activarla. En muchos parches el CD se reinicia al derribar; úsala al iniciar el rush." },
+      alok: { name: "Alok", emoji: "🎧", skill: "Drop the Beat", desc: "Zona que cura y da velocidad. La activas tú con el botón en el intercambio." },
+      chrono: { name: "Chrono", emoji: "🛡️", skill: "Time Turner", desc: "Muro de escudo. Actívalo al contacto o al cubrir un revive." },
+      k: { name: "K", emoji: "⚡", skill: "Master of All", desc: "Buff de combate al pulsar. Actívalo justo antes del peek." },
+      dimitri: { name: "Dimitri", emoji: "💚", skill: "Healing Heartbeat", desc: "Zona de cura / soporte de revive. Activa manual." },
+      skyler: { name: "Skyler", emoji: "💧", skill: "Riptide", desc: "Ataque de zona. Actívalo para abrir pelea o romper ángulos." },
+      wukong: { name: "Wukong", emoji: "🐵", skill: "Monkey King", desc: "Clon / engaño. Actívalo para confuse o escape." },
+      xayne: { name: "Xayne", emoji: "🌑", skill: "Faded Blitz", desc: "Entrada / burst. Actívalo al flankear." },
+      steffie: { name: "Steffie", emoji: "🧱", skill: "Gloo support", desc: "Activa orientada a cobertura / gloo en pelea." },
+      orion: { name: "Orión", emoji: "🚀", skill: "Rush entry", desc: "Activa de entry agresivo para rushear." }
+    };
+
+    const FF_PASSIVES = {
+      kelly: { name: "Kelly", emoji: "🏃", skill: "Dash (pasiva)", desc: "Más velocidad de carrera. Funciona sola, no ocupa el botón de skill." },
+      hayato: { name: "Hayato", emoji: "⚔️", skill: "Bushido", desc: "Más daño cuanto menos vida tienes. Pasiva automática." },
+      jota: { name: "Jota", emoji: "🕶️", skill: "Sustained Raids", desc: "Recupera vida al eliminar / en combates seguidos. Pasiva." },
+      moco: { name: "Moco", emoji: "📡", skill: "Hacker's Eye", desc: "Marca enemigos al impactar. Pasiva de info." },
+      shani: { name: "Shani", emoji: "🩹", skill: "Heavy Armor / Gear", desc: "Reduce daño o da escudo bajo condiciones. Pasiva." },
+      dasha: { name: "Dasha", emoji: "🥋", skill: "Experimental Martial Arts", desc: "Mejora movilidad en pelea corta. Pasiva." },
+      miguel: { name: "Miguel", emoji: "🔥", skill: "2nd Round", desc: "Segundo aire en pelea prolongada. Pasiva." },
+      ford: { name: "Ford", emoji: "🦾", skill: "Iron Will", desc: "Aguante / defensa pasiva." },
+      olivia: { name: "Olivia", emoji: "✨", skill: "Share heal", desc: "Comparte parte de la curación. Pasiva de equipo." },
+      wolfrahh: { name: "Wolfrahh", emoji: "🐺", skill: "Aggressive passive", desc: "Pasiva ofensiva de presión." },
+      joseph: { name: "Joseph", emoji: "👟", skill: "Nutty Movement", desc: "Mejor movimiento / control. Pasiva." },
+      luna: { name: "Luna", emoji: "🌙", skill: "Utilidad pasiva", desc: "Pasiva de soporte / visión según parche." },
+      thiva: { name: "Thiva", emoji: "🐾", skill: "Heal support", desc: "Apoyo de curación pasivo al equipo." },
+      andrew: { name: "Andrew", emoji: "🛡️", skill: "Defense passive", desc: "Pasiva defensiva / tanque." },
+      luqueta: { name: "Luqueta", emoji: "🎯", skill: "Aim / util passive", desc: "Pasiva de precisión o utilidad." }
+    };
+
+    const FF_PETS = {
+      rockie: { name: "Rockie", emoji: "🦝", desc: "Reduce el enfriamiento de tu habilidad ACTIVA. Ideal si tu activa es Alok/Chrono/Tatsuya." },
+      draki: { name: "Draki", emoji: "🐉", desc: "Mascota de presión ofensiva en rush." },
+      detective: { name: "Detective Panda", emoji: "🐼", desc: "Recupera vida al eliminar; sinergia con Jota/Hayato." },
+      ottero: { name: "Ottero / Lutrino", emoji: "🦦", desc: "EP al curar; bueno en BR supervivencia." },
+      beaston: { name: "Beaston", emoji: "🐻", desc: "Mejora proyectiles / utilidad de rush." },
+      robo: { name: "Robo", emoji: "🤖", desc: "Mascota defensiva / utilidad." }
+    };
+
+    const FF_OBJECTS = {
+      robot: { name: "Robot", emoji: "🤖", desc: "Objeto de utilidad en pelea / ranked." },
+      martillo: { name: "Martillo", emoji: "🔨", desc: "Objeto de presión / gloo." },
+      tienda: { name: "Tienda portátil", emoji: "⛺", desc: "Cobertura rápida en BR." },
+      flash: { name: "Flash", emoji: "💡", desc: "Utilidad para abrir pelea." },
+      fogata: { name: "Fogata", emoji: "🔥", desc: "Cura / EP en zona segura." }
+    };
+
+    // Solo 1 active key + 3 passive keys por combo (regla del juego)
+    const PERFECT_COMBOS = {
+      rushear: [
+        { active: "tatsuya", passives: ["dasha", "luna", "kelly"], pet: "draki", object: "robot", roleTag: "RUSHER" },
+        { active: "orion", passives: ["wolfrahh", "jota", "miguel"], pet: "detective", object: "flash", roleTag: "RUSHER" },
+        { active: "xayne", passives: ["kelly", "hayato", "dasha"], pet: "rockie", object: "martillo", roleTag: "RUSHER" },
+        { active: "skyler", passives: ["hayato", "jota", "joseph"], pet: "rockie", object: "robot", roleTag: "RUSHER" }
+      ],
+      soportar: [
+        { active: "alok", passives: ["moco", "thiva", "olivia"], pet: "rockie", object: "tienda", roleTag: "SOPORTE" },
+        { active: "chrono", passives: ["jota", "shani", "ford"], pet: "rockie", object: "martillo", roleTag: "SOPORTE" },
+        { active: "dimitri", passives: ["thiva", "olivia", "andrew"], pet: "ottero", object: "fogata", roleTag: "SOPORTE" }
+      ],
+      curar: [
+        { active: "dimitri", passives: ["thiva", "olivia", "jota"], pet: "ottero", object: "fogata", roleTag: "CURA" },
+        { active: "alok", passives: ["olivia", "shani", "ford"], pet: "rockie", object: "tienda", roleTag: "CURA" }
+      ],
+      vida: [
+        { active: "chrono", passives: ["shani", "ford", "jota"], pet: "robo", object: "martillo", roleTag: "SUPERVIVENCIA" },
+        { active: "alok", passives: ["shani", "olivia", "andrew"], pet: "ottero", object: "fogata", roleTag: "SUPERVIVENCIA" },
+        { active: "steffie", passives: ["ford", "shani", "joseph"], pet: "robo", object: "tienda", roleTag: "SUPERVIVENCIA" }
+      ],
+      escape: [
+        { active: "wukong", passives: ["kelly", "joseph", "jota"], pet: "detective", object: "flash", roleTag: "ESCAPE" },
+        { active: "xayne", passives: ["kelly", "dasha", "shani"], pet: "rockie", object: "robot", roleTag: "ESCAPE" }
+      ],
+      versatil: [
+        { active: "alok", passives: ["kelly", "jota", "hayato"], pet: "rockie", object: "robot", roleTag: "VERSÁTIL" },
+        { active: "chrono", passives: ["kelly", "moco", "jota"], pet: "rockie", object: "martillo", roleTag: "VERSÁTIL" },
+        { active: "k", passives: ["hayato", "kelly", "miguel"], pet: "rockie", object: "robot", roleTag: "VERSÁTIL" },
+        { active: "tatsuya", passives: ["kelly", "dasha", "jota"], pet: "draki", object: "flash", roleTag: "VERSÁTIL" }
+      ]
+    };
+
+    let comboVariantCursor = {};
+
+    function resolveCombo(raw) {
+      const active = FF_ACTIVES[raw.active];
+      const passives = raw.passives.map(id => FF_PASSIVES[id]).filter(Boolean);
+      // Garantía dura: exactamente 1 activa y 3 pasivas
+      if (!active || passives.length !== 3) return null;
+      // Ninguna pasiva puede ser la misma persona que la activa
+      if (passives.some(p => p.name === active.name)) return null;
+      const pet = FF_PETS[raw.pet] || FF_PETS.rockie;
+      const object = FF_OBJECTS[raw.object] || FF_OBJECTS.robot;
+      return { active, passives, pet, object, roleTag: raw.roleTag };
+    }
+
+    function pickPerfectCombo(purpose) {
+      const list = PERFECT_COMBOS[purpose] || PERFECT_COMBOS.versatil;
+      const key = purpose || "versatil";
+      let tries = 0;
+      while (tries < list.length) {
+        const i = (comboVariantCursor[key] || 0) % list.length;
+        comboVariantCursor[key] = i + 1;
+        const resolved = resolveCombo(list[i]);
+        if (resolved) return resolved;
+        tries++;
+      }
+      return resolveCombo(PERFECT_COMBOS.versatil[0]);
+    }
+
+    function generateSkillCombo() {
+      const mode = document.getElementById("comboModeSelect")?.value || "clasificatoria";
+      const purpose = document.getElementById("comboPurposeSelect")?.value || "rushear";
+      const role = document.getElementById("comboRoleSelect")?.value || "entry";
+      const style = document.getElementById("comboStyleSelect")?.value || "corto";
+      const box = document.getElementById("comboResultBox");
+      if (!box) return;
+
+      const modeLabel = { br: "BR", clasificatoria: "RANKED", pvp: "PvP", escuadra: "CS" }[mode] || mode;
+      const combo = pickPerfectCombo(purpose);
+      if (!combo) {
+        showToast("Error armando combo");
+        return;
+      }
+      const a = combo.active;
+
+      const howTo = [];
+      howTo.push({ t: "Regla del juego", d: "Solo 1 habilidad ACTIVA (botón). Las otras 3 son PASIVAS y funcionan solas. No equippes dos activas (ej. Alok + Chrono): el juego no lo permite." });
+      howTo.push({ t: "Equipa así", d: "Personaje principal = " + a.name + " (su skill va en el slot ACTIVA). Luego pon " + combo.passives.map(p => p.name).join(", ") + " en los 3 slots PASIVOS. Mascota: " + combo.pet.name + ". Objeto: " + combo.object.name + "." });
+      howTo.push({ t: "Cuándo usar la ACTIVA", d: a.name + " — " + a.skill + ": " + a.desc });
+      combo.passives.forEach((p, i) => {
+        howTo.push({ t: "Pasiva " + (i + 1) + " (automática)", d: p.name + " — " + p.skill + ": " + p.desc });
+      });
+      howTo.push({ t: "Mascota", d: combo.pet.name + ": " + combo.pet.desc });
+      howTo.push({ t: "Objeto", d: combo.object.name + ": " + combo.object.desc });
+
+      if (purpose === "rushear") {
+        howTo.push({ t: "En pelea", d: "Pulsa la ACTIVA al iniciar el rush. Las pasivas (velocidad, daño, cura al KO) se aplican solas. No intentes 'activar' Kelly/Hayato: no tienen botón." });
+      } else if (purpose === "soportar" || purpose === "curar") {
+        howTo.push({ t: "En pelea", d: "No seas el primer ángulo. Activa " + a.name + " cuando el entry ya pelea. Pasivas de cura/info trabajan sin que pulses nada." });
+      } else if (purpose === "escape") {
+        howTo.push({ t: "En pelea", d: "Activa " + a.name + " al rotar o confuse. Kelly (pasiva) ya te da velocidad de carrera sin botón." });
+      } else {
+        howTo.push({ t: "En pelea", d: "Una sola tecla de skill: " + a.name + ". Todo lo demás es pasivo + mascota." });
+      }
+
+      if (style === "corto") howTo.push({ t: "Corta distancia", d: "Practica el timing de la ACTIVA en entrenamiento con escopeta/SMG + gloo." });
+      if (role === "entry") howTo.push({ t: "Entry", d: "Tú abres con la activa. Comunica al equipo antes de rushear." });
+
+      const passivesHtml = combo.passives.map((p, i) => `
+        <div class="perfect-passive">
+          <div class="emoji">${p.emoji}</div>
+          <div class="meta">
+            <div class="slot">Pasiva ${i + 1} · automática</div>
+            <div class="name">${escapeHtml(p.name)}</div>
+            <div class="skill">${escapeHtml(p.skill)}</div>
+          </div>
+        </div>`).join("");
+
+      const stepsHtml = howTo.map((s, i) => `
+        <div class="combo-step">
+          <div class="combo-step-num">${i + 1}</div>
+          <div class="combo-step-body"><strong>${escapeHtml(s.t)}:</strong> ${escapeHtml(s.d)}</div>
+        </div>`).join("");
+
+      box.style.display = "block";
+      box.innerHTML = `
+        <div class="perfect-combo">
+          <p class="perfect-title">COMBO <span>PERFECTO</span> 🔥</p>
+          <div class="perfect-tags">
+            <span>${escapeHtml(modeLabel)}</span>
+            <span>${escapeHtml(combo.roleTag)}</span>
+            <span>1 ACTIVA</span>
+            <span>3 PASIVAS</span>
+          </div>
+          <div class="perfect-layout">
+            <div class="perfect-active">
+              <div class="role-label">✓ Única activa (botón)</div>
+              <div class="char-big">${a.emoji}</div>
+              <div class="char-name">${escapeHtml(a.name)}</div>
+              <div class="skill-name">${escapeHtml(a.skill)}</div>
+            </div>
+            <div class="perfect-passives">${passivesHtml}</div>
+          </div>
+          <div class="perfect-skill-box">
+            <h4>Habilidad activa — ${escapeHtml(a.name)}</h4>
+            <p style="margin:0;color:#d1fae5;font-size:0.88rem;">${escapeHtml(a.desc)}</p>
+            <p style="margin:8px 0 0;color:#86efac;font-size:0.75rem;font-weight:700;">Solo esta se activa con el botón. Las 3 de la derecha son pasivas.</p>
+          </div>
+          <div class="perfect-bottom">
+            <div class="perfect-pet">
+              <div class="lbl">Mascota</div>
+              <div class="val">${combo.pet.emoji} ${escapeHtml(combo.pet.name)}</div>
+            </div>
+            <div class="perfect-obj">
+              <div class="lbl">Objeto</div>
+              <div class="val">${combo.object.emoji} ${escapeHtml(combo.object.name)}</div>
+            </div>
+          </div>
+        </div>
+        <p style="margin:14px 0 8px;color:#fde047;font-weight:800;">Cómo equiparlo y usarlo</p>
+        ${stepsHtml}
+        <p class="hint" style="margin-top:10px;"><strong>Otro combo</strong> cambia la variante, pero siempre respeta: 1 activa + 3 pasivas. Si no tienes un personaje, genera otra vez.</p>
+      `;
+
+      window.__lastComboText = [
+        `COMBO PERFECTO · ${modeLabel} · ${combo.roleTag}`,
+        `REGLA: 1 ACTIVA + 3 PASIVAS (no dos activas)`,
+        `ACTIVA: ${a.name} — ${a.skill}: ${a.desc}`,
+        ...combo.passives.map((p, i) => `PASIVA ${i + 1}: ${p.name} — ${p.skill}: ${p.desc}`),
+        `MASCOTA: ${combo.pet.name} — ${combo.pet.desc}`,
+        `OBJETO: ${combo.object.name} — ${combo.object.desc}`,
+        ...howTo.map((s, i) => `${i + 1}. ${s.t}: ${s.d}`)
+      ].join("\n");
+
+      showToast("Combo válido · 1 activa · 3 pasivas");
+    }
+
+    function copySkillCombo() {
+      if (!window.__lastComboText) {
+        showToast("Primero genera el combo");
+        return;
+      }
+      copyTextUniversal(window.__lastComboText, "Combo perfecto copiado");
+    }
+
+    function renderComboCharacters() {}
+    function clearComboCharSelection() {}
+    function toggleComboChar() {}
+
+    function generateBreventCommand() {
+      const pkg = document.getElementById("breventPackageSelect")?.value || "com.dts.freefireth";
+      const customProb = (document.getElementById("breventExactProblemInput")?.value || "").trim();
+      state.breventCustomProblem = customProb;
+      saveState();
+
+      const expl = document.getElementById("breventExplanation");
+      const list = document.getElementById("breventCmdsList");
+      const box = document.getElementById("breventCodeBox");
+      const bar = document.getElementById("breventActionsBar");
+      const tag = document.getElementById("breventDetectedTag");
+
+      if (!customProb) {
+        if (expl) { expl.style.display = "block"; expl.innerHTML = `<strong style="color:#fde047;">Escribe tu problema</strong> en el cuadro de arriba y pulsa <em>Generar hasta 10 comandos</em>.`; }
+        if (list) list.style.display = "none";
+        if (box) box.style.display = "none";
+        if (bar) bar.style.display = "none";
+        return;
+      }
+
+      const lower = customProb.toLowerCase();
+      // Banco de comandos (settings / cmd sin root). Se eligen hasta 10 según el problema.
+      const bank = [
+        { id: "pointer7", tags: ["toque", "suave", "tact", "pesad", "mira", "sensib", "puntero", "dedo", "motorola", "lag"], title: "Puntero rápido (7)", cmd: "settings put system pointer_speed 7" },
+        { id: "pointer6", tags: ["toque", "suave", "tact", "pesad", "mira", "sensib"], title: "Puntero medio-alto (6)", cmd: "settings put system pointer_speed 6" },
+        { id: "longpress200", tags: ["toque", "suave", "tact", "retraso", "lag", "responde", "gloo", "delay"], title: "Pulsación larga 200ms", cmd: "settings put secure long_press_timeout 200" },
+        { id: "longpress250", tags: ["toque", "tact", "pesad", "dedo"], title: "Pulsación larga 250ms", cmd: "settings put secure long_press_timeout 250" },
+        { id: "multipress", tags: ["toque", "tact", "doble", "tap", "lag"], title: "Multi-press timeout", cmd: "settings put secure multi_press_timeout 250" },
+        { id: "anim025", tags: ["lento", "pesad", "anim", "abre", "fluidez", "motorola"], title: "Animaciones 0.25x", cmd: "settings put global window_animation_scale 0.25 && settings put global transition_animation_scale 0.25 && settings put global animator_duration_scale 0.25" },
+        { id: "anim0", tags: ["lento", "pesad", "anim", "tiron"], title: "Animaciones en 0", cmd: "settings put global window_animation_scale 0 && settings put global transition_animation_scale 0 && settings put global animator_duration_scale 0" },
+        { id: "anim05", tags: ["anim", "fluidez"], title: "Animaciones 0.5x", cmd: "settings put global window_animation_scale 0.5 && settings put global transition_animation_scale 0.5 && settings put global animator_duration_scale 0.5" },
+        { id: "compile_speed", tags: ["fps", "tiron", "lag", "traba", "rendim", "calienta", "calor"], title: "Compilar FF (speed)", cmd: "cmd package compile -m speed -f " + pkg },
+        { id: "compile_profile", tags: ["fps", "tiron", "rendim", "freefire", "juego"], title: "Compilar FF (speed-profile)", cmd: "cmd package compile -m speed-profile -f " + pkg },
+        { id: "killall", tags: ["ram", "memoria", "lento", "pesad", "calor", "fps"], title: "Cerrar apps en segundo plano", cmd: "am kill-all" },
+        { id: "force_stop", tags: ["ram", "reiniciar", "freefire", "traba"], title: "Force-stop Free Fire", cmd: "am force-stop " + pkg },
+        { id: "touch_explore_off", tags: ["toque", "suave", "tact", "accesib"], title: "Desactivar exploración táctil", cmd: "settings put secure touch_exploration_enabled 0" },
+        { id: "show_touches", tags: ["toque", "debug", "probar"], title: "Mostrar toques (debug)", cmd: "settings put system show_touches 1" },
+        { id: "show_touches_off", tags: ["toque", "quitar", "debug"], title: "Ocultar toques", cmd: "settings put system show_touches 0" },
+        { id: "peak_refresh", tags: ["fps", "hz", "fluidez", "pantalla"], title: "Priorizar tasa de refresco (si existe)", cmd: "settings put system peak_refresh_rate 120 && settings put system min_refresh_rate 60" },
+        { id: "game_mode_hint", tags: ["fps", "juego", "rendim"], title: "Modo juego / performance hint", cmd: "cmd game mode " + pkg + " 1" },
+        { id: "pkg_bg", tags: ["ram", "segundo", "plano", "bateria"], title: "Restringir background del juego", cmd: "cmd appops set " + pkg + " RUN_IN_BACKGROUND ignore" },
+        { id: "soft_touch_pack", tags: ["toque", "suave", "motorola", "tact", "dedo"], title: "Pack toque suave (puntero+timeout)", cmd: "settings put system pointer_speed 7 && settings put secure long_press_timeout 200 && settings put secure multi_press_timeout 250" },
+        { id: "full_touch", tags: ["toque", "suave", "lag", "input", "pesad"], title: "Pack respuesta táctil completa", cmd: "settings put system pointer_speed 7 && settings put secure long_press_timeout 200 && settings put global window_animation_scale 0.25 && settings put global transition_animation_scale 0.25" }
+      ];
+
+      // Score por tags
+      const scored = bank.map(b => {
+        let score = 0;
+        for (const t of b.tags) {
+          if (lower.includes(t)) score += 2;
+        }
+        // bonus genérico
+        if (/motorola|cubot|samsung|xiaomi|redmi/.test(lower) && /toque|tact|suave|pesad/.test(lower) && (b.id.includes("pointer") || b.id.includes("soft") || b.id.includes("long"))) score += 1;
+        return { ...b, score };
+      }).sort((a, b) => b.score - a.score);
+
+      let picked = scored.filter(x => x.score > 0).slice(0, 10);
+      // Si no hay match fuerte, pack genérico de 10
+      if (picked.length < 5) {
+        const fallbackIds = ["soft_touch_pack", "pointer7", "longpress200", "multipress", "anim025", "compile_profile", "killall", "touch_explore_off", "full_touch", "compile_speed"];
+        const byId = Object.fromEntries(bank.map(b => [b.id, b]));
+        picked = fallbackIds.map(id => byId[id]).filter(Boolean).slice(0, 10);
+      }
+      // completar hasta 10
+      for (const b of scored) {
+        if (picked.length >= 10) break;
+        if (!picked.find(p => p.id === b.id)) picked.push(b);
+      }
+      picked = picked.slice(0, 10);
+
+      let profile = "Optimización general";
+      if (/toque\s*suave|tact|input\s*lag|dedo|responde/.test(lower)) profile = "Toque suave / respuesta táctil";
+      else if (/fps|tir[oó]n|calor|traba/.test(lower)) profile = "FPS / rendimiento";
+      else if (/mira|sensib|pesad/.test(lower)) profile = "Sensibilidad / puntero";
+      else if (/ram|memoria/.test(lower)) profile = "Memoria / limpieza";
+
+      if (expl) {
+        expl.style.display = "block";
+        expl.innerHTML = `<strong style="color:#fde047;">${escapeHtml(profile)}</strong> · ${picked.length} comandos para: <em>"${escapeHtml(customProb)}"</em><br><span style="color:var(--muted);font-size:0.8rem;">Copia uno por uno en Brevent o el pack completo. Sin root. Algunos comandos pueden no existir en todos los Motorola/Android.</span>`;
+      }
+      if (list) {
+        list.style.display = "block";
+        list.innerHTML = picked.map((c, i) => `
+          <div class="notice" style="margin-bottom:8px;border-color:rgba(234,179,8,0.3);">
+            <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;">
+              <strong style="color:#fde047;">${i + 1}. ${escapeHtml(c.title)}</strong>
+              <button type="button" class="action-btn btn-ghost" style="padding:6px 10px;font-size:0.75rem;" onclick="copyTextUniversal(${JSON.stringify(c.cmd)}, 'Comando ${i + 1} copiado')">Copiar</button>
+            </div>
+            <div class="code-box" style="margin-top:8px;font-size:0.78rem;padding:10px;">${escapeHtml(c.cmd)}</div>
+          </div>
+        `).join("");
+      }
+      const pack = picked.map(c => c.cmd).join("\n");
+      if (box) {
+        box.style.display = "block";
+        box.textContent = pack;
+      }
+      if (bar) bar.style.display = "flex";
+      if (tag) tag.textContent = profile + " · " + picked.length + " códigos";
+      window.__lastBreventPack = pack;
+      showToast(picked.length + " comandos Brevent listos");
+    }
+
+    function copyBreventCommand() {
+      const cmd = document.getElementById("breventCodeBox").textContent;
+      copyTextUniversal(cmd, "Comando Brevent copiado al portapapeles");
+    }
+
+    function copySensText() {
+      if (!state.currentSens) state.currentSens = computeBaseSens();
+      const s = state.currentSens;
+      const theme = ROLE_THEMES[state.role] || ROLE_THEMES.pvp;
+      const txt = [
+        `Sensibilidad Free Fire (${theme.icon} ${theme.name.toUpperCase()} | DPI: ${state.dpi || "Sin DPI"} | ${getDeviceName()})`,
+        `• General: ${s.general}`,
+        `• Punto Rojo: ${s.redDot}`,
+        `• Mira 2x: ${s.scope2x}`,
+        `• Mira 4x: ${s.scope4x}`,
+        `• Mira Francotirador (AWM): ${s.awm}`,
+        `• Mirar Alrededor: ${s.freeLook}`
+      ].join("\n");
+
+      copyTextUniversal(txt, "Sensibilidades copiadas al portapapeles");
+    }
+
+    function copyTextUniversal(txt, okMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(
+          () => showToast(okMsg),
+          () => fallbackCopy(txt, okMsg)
+        );
+      } else {
+        fallbackCopy(txt, okMsg);
+      }
+    }
+
+    function fallbackCopy(txt, okMsg) {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = txt;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+        showToast(okMsg);
+      } catch {
+        showToast("No se pudo copiar automáticamente");
+      }
+    }
+
+    function pushHistory(entry) {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, "0");
+      const mm = String(now.getMinutes()).padStart(2, "0");
+      state.history.unshift(`[${hh}:${mm}] ${entry}`);
+      state.history = state.history.slice(0, 8);
+    }
+
+    function renderHistory() {
+      const box = document.getElementById("historyBox");
+      if (!state.history || state.history.length === 0) {
+        box.innerHTML = "";
+        return;
+      }
+      box.innerHTML = `<div class="hint" style="margin-bottom:6px;font-weight:700;">Historial de ajustes:</div>` +
+        state.history.map(h => `<div class="history-item">${escapeHtml(h)}</div>`).join("");
+    }
+
+    function goStep(stepNum) {
+      const target = Number(stepNum);
+      document.querySelectorAll(".step-btn").forEach(btn => {
+        btn.classList.toggle("active", Number(btn.dataset.step) === target);
+      });
+      document.querySelectorAll(".panel").forEach((panel, idx) => {
+        panel.classList.toggle("active", idx + 1 === target);
+      });
+      if (target === 2) {
+        if (!state.currentSens) state.currentSens = computeBaseSens();
+        renderSensPanel();
+      }
+      if (target === 3) {
+        renderHistory();
+      }
+      if (target === 4) {
+        renderVipView();
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    (function init() {
+      selectRole(state.role || "pvp");
+      document.getElementById("dpiInput").value = state.dpi ?? 0;
+      document.getElementById("devicePreset").value = state.devicePreset || "mid_rugged";
+      document.getElementById("customDeviceInput").value = state.customDevice || "";
+      document.getElementById("exactIssueInput").value = state.exactIssue || "";
+      const storyInp = document.getElementById("userImprovementStoryInput");
+      if (storyInp) storyInp.value = state.improvementDraft || "";
+      const brevInp = document.getElementById("breventExactProblemInput");
+      if (brevInp) brevInp.value = state.breventCustomProblem || "";
+      document.getElementById("customDeviceWrap").style.display =
+        state.devicePreset === "custom" ? "flex" : "none";
+
+      if (!state.currentSens) {
+        state.currentSens = computeBaseSens();
+        saveState();
+      }
+
+      renderSensPanel();
+      renderHistory();
+      renderVipView();
+      updateReturnBanner();
+
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden && state.lastAction && state.lastAction.type === "launched") {
+          updateReturnBanner();
+        }
+      });
+    })();
+  
+    /* ========== PWA INSTALL & SERVICE WORKER ========== */
+    let deferredInstallPrompt = null;
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById("pwaInstallBtn");
+      if (btn) btn.style.display = "inline-flex";
+    });
+
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      const btn = document.getElementById("pwaInstallBtn");
+      if (btn) btn.style.display = "none";
+      showToast("✅ Chihaks instalada correctamente");
+    });
+
+    async function installPwaApp() {
+      if (!deferredInstallPrompt) {
+        showToast("Usa el menú del navegador → 'Instalar aplicación' o 'Agregar a pantalla principal'");
+        return;
+      }
+      deferredInstallPrompt.prompt();
+      const { outcome } = await deferredInstallPrompt.userChoice;
+      if (outcome === "accepted") {
+        showToast("Instalando Chihaks...");
+      }
+      deferredInstallPrompt = null;
+      const btn = document.getElementById("pwaInstallBtn");
+      if (btn) btn.style.display = "none";
+    }
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch((err) => {
+          console.warn("SW no registrado (requiere HTTPS o localhost):", err);
+        });
+      });
+    }
+
+  </script>
+</body>
+</html>
